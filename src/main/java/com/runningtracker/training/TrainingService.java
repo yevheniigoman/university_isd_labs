@@ -45,7 +45,12 @@ public class TrainingService {
     /**
      * Validates and stores a Training owned by the given account.
      *
+     * <p>Each field is validated before the Training is persisted, so an invalid request writes
+     * nothing.
+     *
      * @param ownerEmail the authenticated account's email
+     * @param request the submitted Date, Distance, and Duration
+     * @return the stored Training, including its assigned identity
      * @throws com.runningtracker.validation.TrainingValidationException if a field is invalid
      */
     @Transactional
@@ -71,8 +76,13 @@ public class TrainingService {
      * (REQ-F-10). Validation runs before any field is changed, so a rejected request leaves the
      * stored Training untouched.
      *
+     * @param ownerEmail the authenticated account's email
+     * @param id the Training's database identity
+     * @param request the submitted Date, Distance, and Duration
+     * @return the Training after the replacement
      * @throws TrainingNotFoundException if no such Training belongs to the account, including when
      *     the identifier belongs to another account
+     * @throws com.runningtracker.validation.TrainingValidationException if a field is invalid
      */
     @Transactional
     public TrainingResponse update(String ownerEmail, long id, TrainingRequest request) {
@@ -90,6 +100,8 @@ public class TrainingService {
      * Permanently removes a Training owned by the given account (REQ-F-11). Derived figures need no
      * correction because they are never stored.
      *
+     * @param ownerEmail the authenticated account's email
+     * @param id the Training's database identity
      * @throws TrainingNotFoundException if no such Training belongs to the account, including when
      *     the identifier belongs to another account
      */
@@ -105,6 +117,9 @@ public class TrainingService {
     /**
      * Returns one Training owned by the given account (REQ-F-9).
      *
+     * @param ownerEmail the authenticated account's email
+     * @param id the Training's database identity
+     * @return the requested Training
      * @throws TrainingNotFoundException if no such Training belongs to the account, including when
      *     the identifier belongs to another account
      */

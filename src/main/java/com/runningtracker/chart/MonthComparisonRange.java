@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The Month Comparison Range (REQ-F-13).
+ * Defines the twelve-Month window reported by the Month Comparison Chart (REQ-F-13).
  *
  * <p>The range is always twelve Months, beginning with the Month eleven Months before the current
  * Month and ending with the current Month. It is derived only from the calendar, never from the
@@ -14,12 +14,22 @@ import java.util.Objects;
  */
 public final class MonthComparisonRange {
 
+    /** The number of Months in every range: the current Month and the eleven before it. */
     public static final int LENGTH = 12;
 
     private MonthComparisonRange() {}
 
     /**
-     * @return the twelve Months in oldest-first order, ending with the given Month
+     * Builds the twelve Months ending with the supplied Month.
+     *
+     * <pre>{@code
+     * MonthComparisonRange.endingAt(YearMonth.of(2026, 11));
+     * // [2025-12, 2026-01, ..., 2026-11]
+     * }</pre>
+     *
+     * @param currentMonth the last Month of the range; must not be {@code null}
+     * @return an immutable list of twelve Months, oldest first, ending with {@code currentMonth}
+     * @throws NullPointerException if {@code currentMonth} is {@code null}
      */
     public static List<YearMonth> endingAt(YearMonth currentMonth) {
         Objects.requireNonNull(currentMonth, "currentMonth");

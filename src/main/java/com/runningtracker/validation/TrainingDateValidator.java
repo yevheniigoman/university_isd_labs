@@ -17,13 +17,27 @@ public class TrainingDateValidator {
 
     private final Clock clock;
 
+    /**
+     * @param clock source of the server's current date, used to compute the ceiling
+     */
     public TrainingDateValidator(Clock clock) {
         this.clock = clock;
     }
 
     /**
-     * @return the validated Date unchanged
-     * @throws TrainingValidationException if the Date is missing or beyond the ceiling
+     * Checks that the Date is present and not beyond tomorrow.
+     *
+     * <p>No earliest date is imposed, so a back-dated Training is accepted.
+     *
+     * <pre>{@code
+     * validator.validate(LocalDate.of(2026, 11, 30)); // accepted
+     * validator.validate(LocalDate.now().plusDays(2)); // rejected
+     * }</pre>
+     *
+     * @param date the submitted calendar date; may be {@code null}
+     * @return the validated Date, unchanged
+     * @throws TrainingValidationException if the Date is missing or later than the server's date
+     *     plus one day
      */
     public LocalDate validate(LocalDate date) {
         if (date == null) {

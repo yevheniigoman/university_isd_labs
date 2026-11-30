@@ -7,5 +7,7 @@ import java.math.BigDecimal;
  *
  * <p>The target is received as {@link BigDecimal} so the range and truncation rules apply exactly,
  * without binary floating-point error.
+ *
+ * @param targetDistanceKm the requested Target distance in kilometres
  */
 public record GoalRequest(BigDecimal targetDistanceKm) {}

@@ -33,6 +33,21 @@ public class TrainingHistoryService {
         this.aggregator = aggregator;
     }
 
+    /**
+     * Builds the account's full history, grouping Trainings by the Month of their Date.
+     *
+     * <p>Trainings arrive newest date first, so the Month groups form in newest Month first order
+     * and each group keeps that order. Every Month present receives its own total, recomputed from
+     * the rows rather than read from storage.
+     *
+     * <pre>{@code
+     * HistoryResponse history = service.history("runner@example.com");
+     * history.months().get(0); // newest Month, with its total and Trainings
+     * }</pre>
+     *
+     * @param ownerEmail the authenticated account's email
+     * @return every Month containing Trainings, newest first, each with its total and its Trainings
+     */
     @Transactional(readOnly = true)
     public HistoryResponse history(String ownerEmail) {
         List<Training> all = trainings.findAllByOwnerEmailOrderByDateDescIdDesc(ownerEmail);

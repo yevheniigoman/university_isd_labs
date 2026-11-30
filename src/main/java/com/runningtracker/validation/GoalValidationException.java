@@ -5,7 +5,6 @@ package com.runningtracker.validation;
  * returned as the {@code Error} body when the request is rejected over HTTP.
  */
 public class GoalValidationException extends RuntimeException {
-
     public GoalValidationException(String message) {
         super(message);
     }

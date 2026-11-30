@@ -5,7 +5,6 @@ package com.runningtracker.validation;
  * user-facing and is returned as the {@code Error} body when the field is rejected over HTTP.
  */
 public class TrainingValidationException extends RuntimeException {
-
     public TrainingValidationException(String message) {
         super(message);
     }

@@ -12,9 +12,12 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 /**
- * A recorded Training. Distance is stored as a whole number of metres and duration as a whole
- * number of seconds (REQ-F-6, REQ-F-7). The date is a calendar date only, with no time or timezone.
- * Every Training belongs to exactly one account and has its own identity (REQ-F-4).
+ * A recorded Training (REQ-F-4).
+ *
+ * <p>The Date is a calendar date with no time or timezone. Distance is stored as a whole number of
+ * metres and Duration as a whole number of seconds, so Month totals and chart points can be summed
+ * as integers (REQ-F-6, REQ-F-7). Every Training belongs to exactly one account and has its own
+ * database identity.
  */
 @Entity
 @Table(name = "trainings")
@@ -39,6 +42,15 @@ public class Training {
 
     protected Training() {}
 
+    /**
+     * <p>The values are stored as supplied: the field validators run before this constructor, so it
+     * performs no range check or normalisation.
+     *
+     * @param date the calendar date of the run
+     * @param distanceMetres the Distance in whole metres
+     * @param durationSeconds the Duration in whole seconds
+     * @param owner the account the Training belongs to; must not be {@code null}
+     */
     public Training(LocalDate date, int distanceMetres, int durationSeconds, UserAccount owner) {
         this.date = date;
         this.distanceMetres = distanceMetres;
@@ -67,8 +79,13 @@ public class Training {
     }
 
     /**
-     * Replaces the mutable fields of a Training (REQ-F-10). Values are expected to have already
-     * passed the field validators.
+     * <p>A new Date may move the Training to another Month; Month totals are derived from the
+     * stored Date on every read, so no separate total has to be corrected. The values are expected
+     * to have already passed the field validators.
+     *
+     * @param date the new calendar date of the run
+     * @param distanceMetres the new Distance in whole metres
+     * @param durationSeconds the new Duration in whole seconds
      */
     public void update(LocalDate date, int distanceMetres, int durationSeconds) {
         this.date = date;

@@ -20,8 +20,20 @@ public class TrainingDistanceValidator {
     private static final BigDecimal MAXIMUM_KM = new BigDecimal("100");
 
     /**
+     * Checks the Distance range and converts the accepted value to whole metres.
+     *
+     * <p>The range is compared against the submitted value before truncation, so {@code 100.009} is
+     * rejected rather than truncated into the accepted range. Truncation is toward zero and can
+     * only shorten the Distance.
+     *
+     * <pre>{@code
+     * validator.validateAndNormalise(new BigDecimal("5.239")); // 5230
+     * }</pre>
+     *
+     * @param distanceKm the submitted Distance in kilometres; may be {@code null}
      * @return the Distance in whole metres
-     * @throws TrainingValidationException if the Distance is missing or out of range
+     * @throws TrainingValidationException if the Distance is missing or outside {@code [0.01, 100]}
+     *     km
      */
     public int validateAndNormalise(BigDecimal distanceKm) {
         if (distanceKm == null) {

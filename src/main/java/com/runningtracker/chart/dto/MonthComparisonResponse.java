@@ -2,5 +2,10 @@ package com.runningtracker.chart.dto;
 
 import java.util.List;
 
-/** Exactly twelve Months of totals for the Month Comparison Chart, oldest first (REQ-F-13). */
+/**
+ * The payload of {@code GET /api/month-comparison}: exactly twelve Month totals, oldest first
+ * (REQ-F-13).
+ *
+ * @param months twelve points, the last one being the current Month
+ */
 public record MonthComparisonResponse(List<MonthComparisonPoint> months) {}

@@ -7,6 +7,7 @@ package com.runningtracker.goal;
  */
 public class GoalNotFoundException extends RuntimeException {
 
+    /** Uses the single fixed message so a missing goal and a foreign goal read identically. */
     public GoalNotFoundException() {
         super("Goal not found.");
     }

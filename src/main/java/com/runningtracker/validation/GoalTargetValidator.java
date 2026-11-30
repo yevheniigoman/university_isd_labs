@@ -19,8 +19,19 @@ public class GoalTargetValidator {
     private static final BigDecimal MAXIMUM_KM = new BigDecimal("1000");
 
     /**
+     * Checks the Target range and converts the accepted value to whole metres.
+     *
+     * <p>The range is compared against the submitted value before truncation, so a value just above
+     * {@code 1000} km is rejected rather than truncated into the accepted range. Truncation is
+     * toward zero and can only shorten the Target.
+     *
+     * <pre>{@code
+     * validator.validateAndNormalise(new BigDecimal("50.239")); // 50230
+     * }</pre>
+     *
+     * @param targetKm the submitted Target distance in kilometres; may be {@code null}
      * @return the Target distance in whole metres
-     * @throws GoalValidationException if the Target distance is missing or out of range
+     * @throws GoalValidationException if the Target is missing or outside {@code [0.01, 1000]} km
      */
     public int validateAndNormalise(BigDecimal targetKm) {
         if (targetKm == null) {

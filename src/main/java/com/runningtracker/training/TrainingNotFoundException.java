@@ -7,6 +7,9 @@ package com.runningtracker.training;
  */
 public class TrainingNotFoundException extends RuntimeException {
 
+    /**
+     * Uses the single fixed message so a missing Training and a foreign Training read identically.
+     */
     public TrainingNotFoundException() {
         super("Training not found.");
     }

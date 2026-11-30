@@ -17,9 +17,20 @@ public class TrainingDurationValidator {
     private static final BigDecimal MAXIMUM_SECONDS = BigDecimal.valueOf(Integer.MAX_VALUE);
 
     /**
+     * Checks that the Duration is present and converts it to whole seconds.
+     *
+     * <p>The size limit is checked before truncation so an over-large value is rejected outright.
+     * After truncation the Duration must still be at least one second, which also rejects zero and
+     * negative input.
+     *
+     * <pre>{@code
+     * validator.validateAndTruncate(new BigDecimal("90.9")); // 90
+     * }</pre>
+     *
+     * @param durationSeconds the submitted Duration in seconds; may be {@code null}
      * @return the Duration in whole seconds
-     * @throws TrainingValidationException if the Duration is missing, truncates to zero, or exceeds
-     *     the storage range
+     * @throws TrainingValidationException if the Duration is missing, truncates to zero or less, or
+     *     exceeds the storage range
      */
     public int validateAndTruncate(BigDecimal durationSeconds) {
         if (durationSeconds == null) {

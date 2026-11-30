@@ -14,7 +14,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.YearMonth;
 
 /**
- * A target distance an account holder sets for one Month (REQ-F-15).
+ * A target distance a user sets for one Month (REQ-F-15).
  *
  * <p>At most one Monthly Goal exists per account per Goal Month, enforced by a unique constraint so
  * replacement can never leave a duplicate. Only the Target distance is stored: progress is derived
@@ -46,6 +46,14 @@ public class MonthlyGoal {
 
     protected MonthlyGoal() {}
 
+    /**
+     * <p>The Target is stored as supplied: validation runs before this constructor, so it performs
+     * no range check or normalisation.
+     *
+     * @param owner the account that owns the goal; must not be {@code null}
+     * @param goalMonth the Month the Target applies to
+     * @param targetMetres the Target distance in whole metres
+     */
     public MonthlyGoal(UserAccount owner, YearMonth goalMonth, int targetMetres) {
         this.owner = owner;
         this.goalMonth = goalMonth;
@@ -68,10 +76,6 @@ public class MonthlyGoal {
         return targetMetres;
     }
 
-    /**
-     * Replaces the Target distance (REQ-F-15). The value is expected to have already passed {@code
-     * GoalTargetValidator}.
-     */
     public void updateTarget(int targetMetres) {
         this.targetMetres = targetMetres;
     }

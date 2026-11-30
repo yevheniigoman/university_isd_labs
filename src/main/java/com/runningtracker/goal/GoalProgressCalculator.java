@@ -29,9 +29,24 @@ public class GoalProgressCalculator {
     }
 
     /**
+     * Derives the progress of one goal from its Target and the Goal Month's Completed distance.
+     *
+     * <p>Completed and Target are converted to kilometres, Remaining is floored at zero, and
+     * Percent complete is the Completed-to-Target ratio rounded half-up to one decimal place. The
+     * percentage is not capped, so an overshoot reports more than {@code 100.0}.
+     *
+     * <pre>{@code
+     * calculator.progress(YearMonth.of(2026, 11), 50_000, 12_500);
+     * // target 50.0 km, completed 12.5 km, remaining 37.5 km, 25.0 percent
+     * }</pre>
+     *
      * @param month the Goal Month
      * @param targetMetres the Target distance in whole metres
      * @param completedMetres the Goal Month's total distance in whole metres
+     * @return the goal and its derived progress
+     * @throws NullPointerException if {@code month} is {@code null}
+     * @throws ArithmeticException if {@code targetMetres} is zero, because the percentage divides
+     *     by the Target
      */
     public GoalProgressResponse progress(YearMonth month, int targetMetres, long completedMetres) {
         Objects.requireNonNull(month, "month");

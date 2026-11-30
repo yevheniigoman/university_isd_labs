@@ -57,6 +57,18 @@ public class GoalService {
      * Creates the Goal Month's goal or replaces its Target distance, then returns the resulting
      * progress (REQ-F-15).
      *
+     * <p>The Target is validated and normalised first, so invalid input fails before any stored
+     * goal is read or changed. An existing goal is updated in place, which keeps one goal per
+     * account per Month.
+     *
+     * <pre>{@code
+     * service.set("runner@example.com", YearMonth.of(2026, 11), new GoalRequest(new BigDecimal("50.0")));
+     * }</pre>
+     *
+     * @param ownerEmail the email of the account that owns the goal
+     * @param month the Goal Month
+     * @param request the submitted Target distance; may be {@code null}, which is treated as absent
+     * @return the stored goal with its progress for the current Trainings
      * @throws com.runningtracker.validation.GoalValidationException if the Target distance is
      *     invalid
      */
@@ -80,6 +92,14 @@ public class GoalService {
     }
 
     /**
+     * Returns the Goal Month's goal with its progress for the current Trainings.
+     *
+     * <p>A goal belonging to another account is reported exactly like a missing goal, so the lookup
+     * does not reveal whether the Month has a goal elsewhere.
+     *
+     * @param ownerEmail the email of the account that owns the goal
+     * @param month the Goal Month
+     * @return the stored goal with its derived progress
      * @throws GoalNotFoundException if the account has no goal for the Month, including when the
      *     Month's goal belongs to another account
      */
@@ -94,6 +114,8 @@ public class GoalService {
     /**
      * Permanently removes the Goal Month's goal (REQ-F-15).
      *
+     * @param ownerEmail the email of the account that owns the goal
+     * @param month the Goal Month
      * @throws GoalNotFoundException if the account has no goal for the Month, including when the
      *     Month's goal belongs to another account
      */
@@ -106,8 +128,21 @@ public class GoalService {
     }
 
     /**
-     * Lists the account's goals within the Month Comparison Range, oldest Month first. Months
-     * without a goal are omitted (REQ-F-15).
+     * Lists the account's goals within the current Month Comparison Range, oldest Month first.
+     * Months without a goal are omitted (REQ-F-15).
+     *
+     * <p>The range is the same twelve Months the Month Comparison Chart uses, so a listed goal
+     * always falls in the period a reader compares. Completed distances are summed once for all
+     * Months rather than per goal.
+     *
+     * <pre>{@code
+     * GoalListResponse list = service.list("runner@example.com");
+     * list.goals(); // at most twelve entries, ordered by Month ascending
+     * }</pre>
+     *
+     * @param ownerEmail the email of the account whose goals are listed
+     * @return the account's goals inside the twelve-Month range, oldest first, omitting Months
+     *     without a goal
      */
     @Transactional(readOnly = true)
     public GoalListResponse list(String ownerEmail) {
