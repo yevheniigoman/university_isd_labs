@@ -1,10 +1,17 @@
 package com.runningtracker.training;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.domain.Training;
 import com.runningtracker.domain.UserAccount;
-import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.MonthlyGoalRepository;
+import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.UserAccountRepository;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,17 +22,9 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 /**
- * REQ-F-11 and REQ-F-14: an owner permanently deletes a Training and no other
- * account can delete it.
+ * REQ-F-11 and REQ-F-14: an owner permanently deletes a Training and no other account can delete
+ * it.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,17 +32,13 @@ class TrainingDeleteTest {
 
     private static final String PASSWORD = "correct-horse-battery";
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private TrainingRepository trainings;
+    @Autowired private TrainingRepository trainings;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
     @BeforeEach
     void cleanDatabase() {
@@ -53,16 +48,29 @@ class TrainingDeleteTest {
     }
 
     private MockHttpSession registerAndLogin(String email) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + PASSWORD
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
 
-        MvcResult login = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult login =
+                mockMvc.perform(
+                                post("/api/auth/login")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"email\":\""
+                                                        + email
+                                                        + "\",\"password\":\""
+                                                        + PASSWORD
+                                                        + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn();
 
         return (MockHttpSession) login.getRequest().getSession(false);
     }
@@ -78,8 +86,8 @@ class TrainingDeleteTest {
     @Test
     void deletesTheTrainingPermanently() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
-        Training doomed = saveTraining(account("runner@example.com"),
-                LocalDate.now().minusDays(3), 5200);
+        Training doomed =
+                saveTraining(account("runner@example.com"), LocalDate.now().minusDays(3), 5200);
 
         mockMvc.perform(delete("/api/trainings/" + doomed.getId()).session(session))
                 .andExpect(status().isNoContent());
@@ -90,8 +98,8 @@ class TrainingDeleteTest {
     @Test
     void returnsNotFoundForAnotherUsersTrainingAndLeavesItIntact() throws Exception {
         registerAndLogin("stranger@example.com");
-        Training strangersTraining = saveTraining(account("stranger@example.com"),
-                LocalDate.now().minusDays(3), 5200);
+        Training strangersTraining =
+                saveTraining(account("stranger@example.com"), LocalDate.now().minusDays(3), 5200);
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(delete("/api/trainings/" + strangersTraining.getId()).session(session))
@@ -112,9 +120,11 @@ class TrainingDeleteTest {
 
     @Test
     void rejectsUnauthenticatedRequests() throws Exception {
-        Training training = saveTraining(
-                users.save(new UserAccount("runner@example.com", "hash")),
-                LocalDate.now().minusDays(3), 5200);
+        Training training =
+                saveTraining(
+                        users.save(new UserAccount("runner@example.com", "hash")),
+                        LocalDate.now().minusDays(3),
+                        5200);
 
         mockMvc.perform(delete("/api/trainings/" + training.getId()))
                 .andExpect(status().isUnauthorized())

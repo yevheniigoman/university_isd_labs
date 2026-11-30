@@ -1,17 +1,16 @@
 package com.runningtracker.goal;
 
-import com.runningtracker.goal.dto.GoalProgressResponse;
-import com.runningtracker.history.MonthTotalAggregator;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.time.YearMonth;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.runningtracker.goal.dto.GoalProgressResponse;
+import com.runningtracker.history.MonthTotalAggregator;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import org.junit.jupiter.api.Test;
+
 /**
- * REQ-F-15: progress is derived from the Target and Completed distances, with
- * Remaining floored at zero and Percent complete uncapped to one decimal place.
+ * REQ-F-15: progress is derived from the Target and Completed distances, with Remaining floored at
+ * zero and Percent complete uncapped to one decimal place.
  */
 class GoalProgressCalculatorTest {
 

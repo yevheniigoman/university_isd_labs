@@ -1,10 +1,20 @@
 package com.runningtracker.chart;
 
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.domain.Training;
 import com.runningtracker.domain.UserAccount;
-import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.MonthlyGoalRepository;
+import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.UserAccountRepository;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,20 +25,9 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.time.LocalDate;
-import java.time.YearMonth;
-
-import static org.hamcrest.Matchers.everyItem;
-import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 /**
- * REQ-F-13: the chart data always has twelve Months ending with the current
- * Month, oldest first, with a zero for every Month that has no Trainings.
+ * REQ-F-13: the chart data always has twelve Months ending with the current Month, oldest first,
+ * with a zero for every Month that has no Trainings.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -36,17 +35,13 @@ class MonthComparisonTest {
 
     private static final String PASSWORD = "correct-horse-battery";
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private TrainingRepository trainings;
+    @Autowired private TrainingRepository trainings;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
     @BeforeEach
     void cleanDatabase() {
@@ -56,16 +51,29 @@ class MonthComparisonTest {
     }
 
     private MockHttpSession registerAndLogin(String email) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + PASSWORD
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
 
-        MvcResult login = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult login =
+                mockMvc.perform(
+                                post("/api/auth/login")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"email\":\""
+                                                        + email
+                                                        + "\",\"password\":\""
+                                                        + PASSWORD
+                                                        + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn();
 
         return (MockHttpSession) login.getRequest().getSession(false);
     }

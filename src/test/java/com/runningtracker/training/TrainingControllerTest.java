@@ -1,9 +1,17 @@
 package com.runningtracker.training;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.domain.Training;
-import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.MonthlyGoalRepository;
+import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.UserAccountRepository;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,19 +22,9 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.matchesPattern;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 /**
- * REQ-F-4: an authenticated user records a Training through
- * {@code POST /api/trainings}, validated by the ticket 5 rules and owned by
- * the session's account.
+ * REQ-F-4: an authenticated user records a Training through {@code POST /api/trainings}, validated
+ * by the ticket 5 rules and owned by the session's account.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -35,17 +33,13 @@ class TrainingControllerTest {
     private static final String EMAIL = "runner@example.com";
     private static final String PASSWORD = "correct-horse-battery";
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private TrainingRepository trainings;
+    @Autowired private TrainingRepository trainings;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
     @BeforeEach
     void cleanDatabase() {
@@ -55,30 +49,50 @@ class TrainingControllerTest {
     }
 
     private MockHttpSession authenticatedSession() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + EMAIL + "\",\"password\":\"" + PASSWORD + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + EMAIL
+                                                + "\",\"password\":\""
+                                                + PASSWORD
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
 
-        MvcResult login = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + EMAIL + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult login =
+                mockMvc.perform(
+                                post("/api/auth/login")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"email\":\""
+                                                        + EMAIL
+                                                        + "\",\"password\":\""
+                                                        + PASSWORD
+                                                        + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn();
 
         return (MockHttpSession) login.getRequest().getSession(false);
     }
 
-    private org.springframework.test.web.servlet.ResultActions createTraining(MockHttpSession session,
-                                                                            String date,
-                                                                            String distanceKm,
-                                                                            String durationSeconds) throws Exception {
-        return mockMvc.perform(post("/api/trainings")
-                .session(session)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"date\":\"" + date + "\","
-                        + "\"distanceKm\":" + distanceKm + ","
-                        + "\"durationSeconds\":" + durationSeconds + "}"));
+    private org.springframework.test.web.servlet.ResultActions createTraining(
+            MockHttpSession session, String date, String distanceKm, String durationSeconds)
+            throws Exception {
+        return mockMvc.perform(
+                post("/api/trainings")
+                        .session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                "{\"date\":\""
+                                        + date
+                                        + "\","
+                                        + "\"distanceKm\":"
+                                        + distanceKm
+                                        + ","
+                                        + "\"durationSeconds\":"
+                                        + durationSeconds
+                                        + "}"));
     }
 
     @Test
@@ -108,7 +122,8 @@ class TrainingControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.distanceKm").value(5.23));
 
-        assertThat(trainings.findAllByOwnerEmail(EMAIL).getFirst().getDistanceMetres()).isEqualTo(5230);
+        assertThat(trainings.findAllByOwnerEmail(EMAIL).getFirst().getDistanceMetres())
+                .isEqualTo(5230);
     }
 
     @Test
@@ -138,7 +153,8 @@ class TrainingControllerTest {
 
         createTraining(session, LocalDate.now().toString(), "0.001", "1800")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Distance must be between 0.01 and 100 km."));
+                .andExpect(
+                        jsonPath("$.message").value("Distance must be between 0.01 and 100 km."));
 
         assertThat(trainings.count()).isZero();
     }
@@ -149,7 +165,8 @@ class TrainingControllerTest {
 
         createTraining(session, LocalDate.now().toString(), "100.01", "1800")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Distance must be between 0.01 and 100 km."));
+                .andExpect(
+                        jsonPath("$.message").value("Distance must be between 0.01 and 100 km."));
 
         assertThat(trainings.count()).isZero();
     }
@@ -167,9 +184,13 @@ class TrainingControllerTest {
 
     @Test
     void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(post("/api/trainings")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"date\":\"" + LocalDate.now() + "\",\"distanceKm\":5.2,\"durationSeconds\":1800}"))
+        mockMvc.perform(
+                        post("/api/trainings")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"date\":\""
+                                                + LocalDate.now()
+                                                + "\",\"distanceKm\":5.2,\"durationSeconds\":1800}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Not authenticated."));
 

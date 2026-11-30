@@ -1,21 +1,19 @@
 package com.runningtracker.history;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.runningtracker.domain.Training;
 import com.runningtracker.domain.UserAccount;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 /**
- * REQ-F-12: a Month total is the sum of the Distances of the Trainings dated
- * within that Month, computed from the current Trainings in a single unit
- * (metres) and never cached.
+ * REQ-F-12: a Month total is the sum of the Distances of the Trainings dated within that Month,
+ * computed from the current Trainings in a single unit (metres) and never cached.
  */
 class MonthTotalAggregatorTest {
 
@@ -29,9 +27,8 @@ class MonthTotalAggregatorTest {
 
     @Test
     void sumsDistancesWithinTheSameMonth() {
-        List<Training> trainings = List.of(
-                training(2026, 11, 1, 5200),
-                training(2026, 11, 20, 4800));
+        List<Training> trainings =
+                List.of(training(2026, 11, 1, 5200), training(2026, 11, 20, 4800));
 
         assertThat(aggregator.totalMetres(trainings, YearMonth.of(2026, 11))).isEqualTo(10_000L);
         assertThat(aggregator.totalKilometres(trainings, YearMonth.of(2026, 11)))
@@ -56,32 +53,32 @@ class MonthTotalAggregatorTest {
 
     @Test
     void ignoresTrainingsFromOtherMonths() {
-        List<Training> trainings = List.of(
-                training(2026, 11, 1, 5200),
-                training(2026, 10, 31, 7500));
+        List<Training> trainings =
+                List.of(training(2026, 11, 1, 5200), training(2026, 10, 31, 7500));
 
         assertThat(aggregator.totalMetres(trainings, YearMonth.of(2026, 11))).isEqualTo(5200L);
     }
 
     @Test
     void partitionsTrainingsByMonthInAscendingOrder() {
-        List<Training> trainings = List.of(
-                training(2026, 11, 1, 5200),
-                training(2026, 11, 20, 4800),
-                training(2026, 10, 31, 7500));
+        List<Training> trainings =
+                List.of(
+                        training(2026, 11, 1, 5200),
+                        training(2026, 11, 20, 4800),
+                        training(2026, 10, 31, 7500));
 
         Map<YearMonth, Long> totals = aggregator.totalMetresByMonth(trainings);
 
-        assertThat(totals).containsExactly(
-                Map.entry(YearMonth.of(2026, 10), 7500L),
-                Map.entry(YearMonth.of(2026, 11), 10_000L));
+        assertThat(totals)
+                .containsExactly(
+                        Map.entry(YearMonth.of(2026, 10), 7500L),
+                        Map.entry(YearMonth.of(2026, 11), 10_000L));
     }
 
     @Test
     void distinguishesTheSameMonthInDifferentYears() {
-        List<Training> trainings = List.of(
-                training(2025, 1, 15, 1000),
-                training(2026, 1, 15, 2000));
+        List<Training> trainings =
+                List.of(training(2025, 1, 15, 1000), training(2026, 1, 15, 2000));
 
         assertThat(aggregator.totalMetresByMonth(trainings))
                 .containsEntry(YearMonth.of(2025, 1), 1000L)

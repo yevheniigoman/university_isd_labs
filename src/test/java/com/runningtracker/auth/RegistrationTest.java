@@ -1,5 +1,10 @@
 package com.runningtracker.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.repository.MonthlyGoalRepository;
 import com.runningtracker.repository.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,26 +16,17 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 class RegistrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    @Autowired private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void cleanDatabase() {
@@ -39,9 +35,15 @@ class RegistrationTest {
     }
 
     private void register(String email, String password) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + password
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
     }
 
@@ -53,7 +55,8 @@ class RegistrationTest {
         var account = users.findAll().getFirst();
         assertThat(account.getEmail()).isEqualTo("runner@example.com");
         assertThat(account.getPasswordHash()).isNotEqualTo("correct-horse-battery");
-        assertThat(passwordEncoder.matches("correct-horse-battery", account.getPasswordHash())).isTrue();
+        assertThat(passwordEncoder.matches("correct-horse-battery", account.getPasswordHash()))
+                .isTrue();
     }
 
     @Test
@@ -67,9 +70,11 @@ class RegistrationTest {
     void neverDisclosesAnAlreadyRegisteredEmail() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"runner@example.com\",\"password\":\"different-password\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"runner@example.com\",\"password\":\"different-password\"}"))
                 .andExpect(status().isNoContent());
 
         assertThat(users.count()).isEqualTo(1);
@@ -79,9 +84,11 @@ class RegistrationTest {
     void comparesEmailsCaseInsensitivelyWhenRegistering() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"RUNNER@EXAMPLE.COM\",\"password\":\"different-password\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"RUNNER@EXAMPLE.COM\",\"password\":\"different-password\"}"))
                 .andExpect(status().isNoContent());
 
         assertThat(users.count()).isEqualTo(1);
@@ -89,9 +96,11 @@ class RegistrationTest {
 
     @Test
     void rejectsMalformedEmail() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"not-an-email\",\"password\":\"correct-horse-battery\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"not-an-email\",\"password\":\"correct-horse-battery\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Invalid email format."));
 
@@ -100,9 +109,10 @@ class RegistrationTest {
 
     @Test
     void rejectsEmptyPassword() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"runner@example.com\",\"password\":\"\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"email\":\"runner@example.com\",\"password\":\"\"}"))
                 .andExpect(status().isBadRequest());
 
         assertThat(users.count()).isZero();

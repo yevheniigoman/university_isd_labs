@@ -1,18 +1,16 @@
 package com.runningtracker.validation;
 
-import org.springframework.stereotype.Component;
-
 import java.time.Clock;
 import java.time.LocalDate;
+import org.springframework.stereotype.Component;
 
 /**
  * Validates a Training's Date (REQ-F-5).
  *
- * <p>The Date is a calendar date with no time and no timezone. It is rejected
- * only when it is later than the server's current date plus one day; no
- * earliest date is imposed. The tolerance absorbs clients whose local date is
- * ahead of the server's. The {@link Clock} is injected so the boundary can be
- * tested deterministically.
+ * <p>The Date is a calendar date with no time and no timezone. It is rejected only when it is later
+ * than the server's current date plus one day; no earliest date is imposed. The tolerance absorbs
+ * clients whose local date is ahead of the server's. The {@link Clock} is injected so the boundary
+ * can be tested deterministically.
  */
 @Component
 public class TrainingDateValidator {

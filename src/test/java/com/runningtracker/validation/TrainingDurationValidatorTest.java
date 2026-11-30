@@ -1,15 +1,14 @@
 package com.runningtracker.validation;
 
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+
 /**
- * REQ-F-7: Duration is required, greater than zero, and stored in whole
- * seconds by truncation, never rounding.
+ * REQ-F-7: Duration is required, greater than zero, and stored in whole seconds by truncation,
+ * never rounding.
  */
 class TrainingDurationValidatorTest {
 

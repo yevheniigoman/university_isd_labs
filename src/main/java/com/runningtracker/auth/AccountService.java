@@ -2,18 +2,17 @@ package com.runningtracker.auth;
 
 import com.runningtracker.domain.UserAccount;
 import com.runningtracker.repository.UserAccountRepository;
+import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Locale;
-
 /**
  * Account registration (REQ-F-1).
  *
- * <p>The password is hashed with BCrypt before anything is stored (REQ-NF-1).
- * The hash is computed even when the email is already registered, so the
- * response time does not reveal whether an account exists.
+ * <p>The password is hashed with BCrypt before anything is stored (REQ-NF-1). The hash is computed
+ * even when the email is already registered, so the response time does not reveal whether an
+ * account exists.
  */
 @Service
 public class AccountService {
@@ -27,8 +26,8 @@ public class AccountService {
     }
 
     /**
-     * Registers the account if the email is free. A duplicate email is not an
-     * error: the caller reports the same outcome either way (REQ-F-1).
+     * Registers the account if the email is free. A duplicate email is not an error: the caller
+     * reports the same outcome either way (REQ-F-1).
      */
     public void register(String email, String rawPassword) {
         String passwordHash = passwordEncoder.encode(rawPassword);

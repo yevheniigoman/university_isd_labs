@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Month Comparison Chart data endpoint (REQ-F-13). Rendering is a frontend
- * concern and is not part of this API.
+ * Month Comparison Chart data endpoint (REQ-F-13). Rendering is a frontend concern and is not part
+ * of this API.
  */
 @RestController
 @RequestMapping("/api/month-comparison")

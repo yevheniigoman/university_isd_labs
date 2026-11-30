@@ -22,9 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Authentication endpoints (see {@code docs/openapi.yml}).
- */
+/** Authentication endpoints (see {@code docs/openapi.yml}). */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -32,14 +30,15 @@ public class AuthController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
 
-    public AuthController(AccountService accountService, AuthenticationManager authenticationManager) {
+    public AuthController(
+            AccountService accountService, AuthenticationManager authenticationManager) {
         this.accountService = accountService;
         this.authenticationManager = authenticationManager;
     }
 
     /**
-     * Creates the account if the email is free. Always {@code 204}, whether or
-     * not the email is already registered (REQ-F-1 anti-enumeration).
+     * Creates the account if the email is free. Always {@code 204}, whether or not the email is
+     * already registered (REQ-F-1 anti-enumeration).
      */
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -48,22 +47,26 @@ public class AuthController {
     }
 
     /**
-     * Verifies the credentials and stores the authenticated context in a
-     * server-side session (REQ-F-2, REQ-F-3). Unknown email and wrong password
-     * produce the same {@code 401}.
+     * Verifies the credentials and stores the authenticated context in a server-side session
+     * (REQ-F-2, REQ-F-3). Unknown email and wrong password produce the same {@code 401}.
      */
     @PostMapping("/login")
-    public SessionResponse login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+    public SessionResponse login(
+            @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         if (request == null
-                || request.email() == null || request.email().isBlank()
-                || request.password() == null || request.password().isEmpty()) {
+                || request.email() == null
+                || request.email().isBlank()
+                || request.password() == null
+                || request.password().isEmpty()) {
             throw new InvalidCredentialsException();
         }
 
         Authentication authentication;
         try {
-            authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+            authentication =
+                    authenticationManager.authenticate(
+                            new UsernamePasswordAuthenticationToken(
+                                    request.email(), request.password()));
         } catch (AuthenticationException exception) {
             throw new InvalidCredentialsException();
         }
@@ -74,14 +77,13 @@ public class AuthController {
 
         HttpSession session = httpRequest.getSession(true);
         httpRequest.changeSessionId();
-        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        session.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
 
         return new SessionResponse(authentication.getName());
     }
 
-    /**
-     * Returns the account associated with the current session (REQ-F-3).
-     */
+    /** Returns the account associated with the current session (REQ-F-3). */
     @GetMapping("/session")
     public SessionResponse session(Authentication authentication) {
         return new SessionResponse(authentication.getName());

@@ -1,15 +1,14 @@
 package com.runningtracker.validation;
 
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+
 /**
- * REQ-F-6: Distance is accepted in [0.01 km, 100 km] and normalised to whole
- * metres, truncating precision beyond two decimal places toward zero.
+ * REQ-F-6: Distance is accepted in [0.01 km, 100 km] and normalised to whole metres, truncating
+ * precision beyond two decimal places toward zero.
  */
 class TrainingDistanceValidatorTest {
 

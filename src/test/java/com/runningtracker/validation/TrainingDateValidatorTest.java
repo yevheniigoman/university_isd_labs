@@ -1,25 +1,25 @@
 package com.runningtracker.validation;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Test;
 
 /**
- * REQ-F-5: a Date is a calendar date; the server rejects anything later than
- * its current date plus one day and imposes no earliest date.
+ * REQ-F-5: a Date is a calendar date; the server rejects anything later than its current date plus
+ * one day and imposes no earliest date.
  */
 class TrainingDateValidatorTest {
 
     private static final LocalDate SERVER_TODAY = LocalDate.of(2026, 11, 15);
 
-    private final TrainingDateValidator validator = new TrainingDateValidator(
-            Clock.fixed(Instant.parse("2026-11-15T10:15:30Z"), ZoneOffset.UTC));
+    private final TrainingDateValidator validator =
+            new TrainingDateValidator(
+                    Clock.fixed(Instant.parse("2026-11-15T10:15:30Z"), ZoneOffset.UTC));
 
     @Test
     void acceptsTheCurrentDate() {

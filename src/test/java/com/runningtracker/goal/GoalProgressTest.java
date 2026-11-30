@@ -1,10 +1,18 @@
 package com.runningtracker.goal;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.domain.Training;
 import com.runningtracker.domain.UserAccount;
 import com.runningtracker.repository.MonthlyGoalRepository;
 import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.UserAccountRepository;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,18 +23,9 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.time.LocalDate;
-import java.time.YearMonth;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 /**
- * REQ-F-15: Completed distance is the Month total distance of the Goal Month,
- * recomputed from the current Trainings on every request.
+ * REQ-F-15: Completed distance is the Month total distance of the Goal Month, recomputed from the
+ * current Trainings on every request.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -34,17 +33,13 @@ class GoalProgressTest {
 
     private static final String PASSWORD = "correct-horse-battery";
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private TrainingRepository trainings;
+    @Autowired private TrainingRepository trainings;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
     @BeforeEach
     void cleanDatabase() {
@@ -54,16 +49,29 @@ class GoalProgressTest {
     }
 
     private MockHttpSession registerAndLogin(String email) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + PASSWORD
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
 
-        MvcResult login = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult login =
+                mockMvc.perform(
+                                post("/api/auth/login")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"email\":\""
+                                                        + email
+                                                        + "\",\"password\":\""
+                                                        + PASSWORD
+                                                        + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn();
 
         return (MockHttpSession) login.getRequest().getSession(false);
     }
@@ -77,15 +85,21 @@ class GoalProgressTest {
     }
 
     private void setGoal(MockHttpSession session, String month, String targetKm) throws Exception {
-        mockMvc.perform(put("/api/goals/" + month)
-                        .session(session)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"targetDistanceKm\":" + targetKm + "}"))
+        mockMvc.perform(
+                        put("/api/goals/" + month)
+                                .session(session)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"targetDistanceKm\":" + targetKm + "}"))
                 .andExpect(status().isOk());
     }
 
-    private void expectProgress(MockHttpSession session, String month, double completed,
-                                double remaining, double percent) throws Exception {
+    private void expectProgress(
+            MockHttpSession session,
+            String month,
+            double completed,
+            double remaining,
+            double percent)
+            throws Exception {
         mockMvc.perform(get("/api/goals/" + month).session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completedDistanceKm").value(completed))

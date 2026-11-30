@@ -6,6 +6,7 @@ import com.runningtracker.goal.GoalNotFoundException;
 import com.runningtracker.training.TrainingNotFoundException;
 import com.runningtracker.validation.GoalValidationException;
 import com.runningtracker.validation.TrainingValidationException;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -14,11 +15,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.Objects;
-
 /**
- * Translates request-validation failures into the {@code Error} schema
- * ({@code {"message": "..."}}) used by every documented error response.
+ * Translates request-validation failures into the {@code Error} schema ({@code {"message": "..."}})
+ * used by every documented error response.
  */
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -26,11 +25,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse onValidationFailure(MethodArgumentNotValidException exception) {
-        String message = exception.getBindingResult().getFieldErrors().stream()
-                .map(FieldError::getDefaultMessage)
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse("Invalid request.");
+        String message =
+                exception.getBindingResult().getFieldErrors().stream()
+                        .map(FieldError::getDefaultMessage)
+                        .filter(Objects::nonNull)
+                        .findFirst()
+                        .orElse("Invalid request.");
         return new ErrorResponse(message);
     }
 

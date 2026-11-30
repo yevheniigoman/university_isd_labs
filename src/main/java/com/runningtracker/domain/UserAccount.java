@@ -7,20 +7,17 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-
 import java.util.Locale;
 
 /**
- * An account. The email is the login identity: it is unique and compared
- * case-insensitively, so it is normalised to lower case before storage
- * (REQ-F-1). Only a password hash is stored, never a plaintext password
- * (REQ-NF-1).
+ * An account. The email is the login identity: it is unique and compared case-insensitively, so it
+ * is normalised to lower case before storage (REQ-F-1). Only a password hash is stored, never a
+ * plaintext password (REQ-NF-1).
  */
 @Entity
 @Table(
         name = "users",
-        uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email")
-)
+        uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
 public class UserAccount {
 
     @Id
@@ -33,8 +30,7 @@ public class UserAccount {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
-    protected UserAccount() {
-    }
+    protected UserAccount() {}
 
     public UserAccount(String email, String passwordHash) {
         this.email = normalise(email);

@@ -2,18 +2,17 @@ package com.runningtracker.auth;
 
 import com.runningtracker.domain.UserAccount;
 import com.runningtracker.repository.UserAccountRepository;
+import java.util.Locale;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Locale;
-
 /**
- * Loads an account for Spring Security's authentication provider. Emails are
- * looked up in lower case because registration stores them normalised
- * (REQ-F-1), which makes login case-insensitive too.
+ * Loads an account for Spring Security's authentication provider. Emails are looked up in lower
+ * case because registration stores them normalised (REQ-F-1), which makes login case-insensitive
+ * too.
  */
 @Service
 public class AccountUserDetailsService implements UserDetailsService {
@@ -30,8 +29,9 @@ public class AccountUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("Account not found.");
         }
 
-        UserAccount account = users.findByEmail(username.toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new UsernameNotFoundException("Account not found."));
+        UserAccount account =
+                users.findByEmail(username.toLowerCase(Locale.ROOT))
+                        .orElseThrow(() -> new UsernameNotFoundException("Account not found."));
 
         return User.withUsername(account.getEmail())
                 .password(account.getPasswordHash())

@@ -9,18 +9,16 @@ import com.runningtracker.training.dto.TrainingResponse;
 import com.runningtracker.validation.TrainingDateValidator;
 import com.runningtracker.validation.TrainingDistanceValidator;
 import com.runningtracker.validation.TrainingDurationValidator;
+import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-
 /**
- * Creates, updates, and deletes Trainings for the authenticated account
- * (REQ-F-4, REQ-F-10, REQ-F-11).
+ * Creates, updates, and deletes Trainings for the authenticated account (REQ-F-4, REQ-F-10,
+ * REQ-F-11).
  *
- * <p>Every field passes through its ticket 5 validator before a Training is
- * persisted or changed, so the server-side rules hold regardless of which
- * client submitted the request.
+ * <p>Every field passes through its ticket 5 validator before a Training is persisted or changed,
+ * so the server-side rules hold regardless of which client submitted the request.
  */
 @Service
 public class TrainingService {
@@ -31,11 +29,12 @@ public class TrainingService {
     private final TrainingDistanceValidator distanceValidator;
     private final TrainingDurationValidator durationValidator;
 
-    public TrainingService(TrainingRepository trainings,
-                           UserAccountRepository users,
-                           TrainingDateValidator dateValidator,
-                           TrainingDistanceValidator distanceValidator,
-                           TrainingDurationValidator durationValidator) {
+    public TrainingService(
+            TrainingRepository trainings,
+            UserAccountRepository users,
+            TrainingDateValidator dateValidator,
+            TrainingDistanceValidator distanceValidator,
+            TrainingDurationValidator durationValidator) {
         this.trainings = trainings;
         this.users = users;
         this.dateValidator = dateValidator;
@@ -51,27 +50,36 @@ public class TrainingService {
      */
     @Transactional
     public TrainingResponse create(String ownerEmail, TrainingRequest request) {
-        UserAccount owner = users.findByEmail(ownerEmail)
-                .orElseThrow(() -> new IllegalStateException("Authenticated account not found."));
+        UserAccount owner =
+                users.findByEmail(ownerEmail)
+                        .orElseThrow(() ->
+                                new IllegalStateException("Authenticated account not found."));
 
         ValidatedTraining validated = validate(request);
-        Training training = trainings.save(new Training(
-                validated.date(), validated.distanceMetres(), validated.durationSeconds(), owner));
+        Training training =
+                trainings.save(
+                        new Training(
+                                validated.date(),
+                                validated.distanceMetres(),
+                                validated.durationSeconds(),
+                                owner));
         return TrainingResponse.from(training);
     }
 
     /**
-     * Replaces a Training's Date, Distance, and Duration under the same rules
-     * as creation (REQ-F-10). Validation runs before any field is changed, so a
-     * rejected request leaves the stored Training untouched.
+     * Replaces a Training's Date, Distance, and Duration under the same rules as creation
+     * (REQ-F-10). Validation runs before any field is changed, so a rejected request leaves the
+     * stored Training untouched.
      *
-     * @throws TrainingNotFoundException if no such Training belongs to the account,
-     *                                   including when the identifier belongs to another account
+     * @throws TrainingNotFoundException if no such Training belongs to the account, including when
+     *     the identifier belongs to another account
      */
     @Transactional
     public TrainingResponse update(String ownerEmail, long id, TrainingRequest request) {
-        Training training = trainings.findByIdAndOwnerEmail(id, ownerEmail)
-                .orElseThrow(TrainingNotFoundException::new);
+        Training training =
+                trainings
+                        .findByIdAndOwnerEmail(id, ownerEmail)
+                        .orElseThrow(TrainingNotFoundException::new);
 
         ValidatedTraining validated = validate(request);
         training.update(validated.date(), validated.distanceMetres(), validated.durationSeconds());
@@ -79,29 +87,33 @@ public class TrainingService {
     }
 
     /**
-     * Permanently removes a Training owned by the given account (REQ-F-11).
-     * Derived figures need no correction because they are never stored.
+     * Permanently removes a Training owned by the given account (REQ-F-11). Derived figures need no
+     * correction because they are never stored.
      *
-     * @throws TrainingNotFoundException if no such Training belongs to the account,
-     *                                   including when the identifier belongs to another account
+     * @throws TrainingNotFoundException if no such Training belongs to the account, including when
+     *     the identifier belongs to another account
      */
     @Transactional
     public void delete(String ownerEmail, long id) {
-        Training training = trainings.findByIdAndOwnerEmail(id, ownerEmail)
-                .orElseThrow(TrainingNotFoundException::new);
+        Training training =
+                trainings
+                        .findByIdAndOwnerEmail(id, ownerEmail)
+                        .orElseThrow(TrainingNotFoundException::new);
         trainings.delete(training);
     }
 
     /**
      * Returns one Training owned by the given account (REQ-F-9).
      *
-     * @throws TrainingNotFoundException if no such Training belongs to the account,
-     *                                   including when the identifier belongs to another account
+     * @throws TrainingNotFoundException if no such Training belongs to the account, including when
+     *     the identifier belongs to another account
      */
     @Transactional(readOnly = true)
     public TrainingResponse get(String ownerEmail, long id) {
-        Training training = trainings.findByIdAndOwnerEmail(id, ownerEmail)
-                .orElseThrow(TrainingNotFoundException::new);
+        Training training =
+                trainings
+                        .findByIdAndOwnerEmail(id, ownerEmail)
+                        .orElseThrow(TrainingNotFoundException::new);
         return TrainingResponse.from(training);
     }
 
@@ -112,6 +124,5 @@ public class TrainingService {
                 durationValidator.validateAndTruncate(request.durationSeconds()));
     }
 
-    private record ValidatedTraining(LocalDate date, int distanceMetres, int durationSeconds) {
-    }
+    private record ValidatedTraining(LocalDate date, int distanceMetres, int durationSeconds) {}
 }

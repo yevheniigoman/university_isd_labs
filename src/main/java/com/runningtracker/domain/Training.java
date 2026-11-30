@@ -9,14 +9,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
 import java.time.LocalDate;
 
 /**
- * A recorded Training. Distance is stored as a whole number of metres and
- * duration as a whole number of seconds (REQ-F-6, REQ-F-7). The date is a
- * calendar date only, with no time or timezone. Every Training belongs to
- * exactly one account and has its own identity (REQ-F-4).
+ * A recorded Training. Distance is stored as a whole number of metres and duration as a whole
+ * number of seconds (REQ-F-6, REQ-F-7). The date is a calendar date only, with no time or timezone.
+ * Every Training belongs to exactly one account and has its own identity (REQ-F-4).
  */
 @Entity
 @Table(name = "trainings")
@@ -39,8 +37,7 @@ public class Training {
     @JoinColumn(name = "user_id", nullable = false)
     private UserAccount owner;
 
-    protected Training() {
-    }
+    protected Training() {}
 
     public Training(LocalDate date, int distanceMetres, int durationSeconds, UserAccount owner) {
         this.date = date;
@@ -70,8 +67,8 @@ public class Training {
     }
 
     /**
-     * Replaces the mutable fields of a Training (REQ-F-10). Values are expected
-     * to have already passed the field validators.
+     * Replaces the mutable fields of a Training (REQ-F-10). Values are expected to have already
+     * passed the field validators.
      */
     public void update(LocalDate date, int distanceMetres, int durationSeconds) {
         this.date = date;

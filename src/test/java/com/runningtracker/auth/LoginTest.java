@@ -1,5 +1,11 @@
 package com.runningtracker.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.repository.MonthlyGoalRepository;
 import com.runningtracker.repository.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,24 +18,15 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 class LoginTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
     @BeforeEach
     void cleanDatabase() {
@@ -38,16 +35,28 @@ class LoginTest {
     }
 
     private void register(String email, String password) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + password
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
     }
 
     private MvcResult login(String email, String password) throws Exception {
-        return mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+        return mockMvc.perform(
+                        post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + password
+                                                + "\"}"))
                 .andReturn();
     }
 
@@ -55,9 +64,11 @@ class LoginTest {
     void logsInWithValidCredentials() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"runner@example.com\",\"password\":\"correct-horse-battery\"}"))
+        mockMvc.perform(
+                        post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"runner@example.com\",\"password\":\"correct-horse-battery\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("runner@example.com"));
     }
@@ -66,9 +77,11 @@ class LoginTest {
     void comparesEmailCaseInsensitivelyWhenLoggingIn() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"RUNNER@EXAMPLE.COM\",\"password\":\"correct-horse-battery\"}"))
+        mockMvc.perform(
+                        post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"RUNNER@EXAMPLE.COM\",\"password\":\"correct-horse-battery\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("runner@example.com"));
     }
@@ -77,9 +90,11 @@ class LoginTest {
     void rejectsWrongPasswordWithGenericMessage() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"runner@example.com\",\"password\":\"wrong-password\"}"))
+        mockMvc.perform(
+                        post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"runner@example.com\",\"password\":\"wrong-password\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
     }
@@ -88,9 +103,11 @@ class LoginTest {
     void rejectsUnknownEmailWithTheSameGenericMessage() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"stranger@example.com\",\"password\":\"correct-horse-battery\"}"))
+        mockMvc.perform(
+                        post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\"stranger@example.com\",\"password\":\"correct-horse-battery\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
     }

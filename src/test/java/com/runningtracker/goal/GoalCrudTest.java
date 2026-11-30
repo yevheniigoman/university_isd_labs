@@ -1,9 +1,18 @@
 package com.runningtracker.goal;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.runningtracker.domain.MonthlyGoal;
 import com.runningtracker.repository.MonthlyGoalRepository;
 import com.runningtracker.repository.TrainingRepository;
 import com.runningtracker.repository.UserAccountRepository;
+import java.time.YearMonth;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,19 +24,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.time.YearMonth;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 /**
- * REQ-F-15: setting, replacing, reading, and removing a Monthly Goal, with the
- * documented validation and the account isolation of REQ-F-14.
+ * REQ-F-15: setting, replacing, reading, and removing a Monthly Goal, with the documented
+ * validation and the account isolation of REQ-F-14.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -35,17 +34,13 @@ class GoalCrudTest {
 
     private static final String PASSWORD = "correct-horse-battery";
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private MonthlyGoalRepository goals;
+    @Autowired private MonthlyGoalRepository goals;
 
-    @Autowired
-    private TrainingRepository trainings;
+    @Autowired private TrainingRepository trainings;
 
-    @Autowired
-    private UserAccountRepository users;
+    @Autowired private UserAccountRepository users;
 
     @BeforeEach
     void cleanDatabase() {
@@ -55,25 +50,40 @@ class GoalCrudTest {
     }
 
     private MockHttpSession registerAndLogin(String email) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+        mockMvc.perform(
+                        post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"email\":\""
+                                                + email
+                                                + "\",\"password\":\""
+                                                + PASSWORD
+                                                + "\"}"))
                 .andExpect(status().isNoContent());
 
-        MvcResult login = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult login =
+                mockMvc.perform(
+                                post("/api/auth/login")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"email\":\""
+                                                        + email
+                                                        + "\",\"password\":\""
+                                                        + PASSWORD
+                                                        + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn();
 
         return (MockHttpSession) login.getRequest().getSession(false);
     }
 
-    private ResultActions setGoal(MockHttpSession session, String month, String targetKm) throws Exception {
-        return mockMvc.perform(put("/api/goals/" + month)
-                .session(session)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"targetDistanceKm\":" + targetKm + "}"));
+    private ResultActions setGoal(MockHttpSession session, String month, String targetKm)
+            throws Exception {
+        return mockMvc.perform(
+                put("/api/goals/" + month)
+                        .session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetDistanceKm\":" + targetKm + "}"));
     }
 
     private MonthlyGoal goal(String email, String month) {
@@ -127,11 +137,15 @@ class GoalCrudTest {
 
         setGoal(session, "2026-11", "1000.01")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Target distance must be between 0.01 and 1000 km."));
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("Target distance must be between 0.01 and 1000 km."));
 
         setGoal(session, "2026-11", "0.009")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Target distance must be between 0.01 and 1000 km."));
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("Target distance must be between 0.01 and 1000 km."));
 
         assertThat(goal("runner@example.com", "2026-11").getTargetMetres()).isEqualTo(50_000);
     }
@@ -142,7 +156,9 @@ class GoalCrudTest {
 
         setGoal(session, "2026-13", "50")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Month must be a valid year and month (YYYY-MM)."));
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("Month must be a valid year and month (YYYY-MM)."));
 
         assertThat(goals.count()).isZero();
     }
@@ -200,9 +216,10 @@ class GoalCrudTest {
 
     @Test
     void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(put("/api/goals/2026-11")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"targetDistanceKm\":50}"))
+        mockMvc.perform(
+                        put("/api/goals/2026-11")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"targetDistanceKm\":50}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Not authenticated."));
 

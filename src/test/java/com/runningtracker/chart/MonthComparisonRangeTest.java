@@ -1,15 +1,14 @@
 package com.runningtracker.chart;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.YearMonth;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 /**
- * REQ-F-13: the Month Comparison Range is always the twelve Months ending with
- * the current Month, oldest first, regardless of the user's Trainings.
+ * REQ-F-13: the Month Comparison Range is always the twelve Months ending with the current Month,
+ * oldest first, regardless of the user's Trainings.
  */
 class MonthComparisonRangeTest {
 

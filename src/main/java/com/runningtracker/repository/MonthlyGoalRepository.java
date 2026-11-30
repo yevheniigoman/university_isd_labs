@@ -1,11 +1,10 @@
 package com.runningtracker.repository;
 
 import com.runningtracker.domain.MonthlyGoal;
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MonthlyGoalRepository extends JpaRepository<MonthlyGoal, Long> {
 
