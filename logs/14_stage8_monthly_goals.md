@@ -11,7 +11,7 @@ Scope: implement `REQ-F-15` from `spec/SPEC_running_tracker_v1_addendum_1_monthl
 
 3. **One goal per account per Month is enforced by the database, not only by the service.** `monthly_goals` carries a unique constraint on `(user_id, goal_month)`. The service still performs find-then-update so a replacement reuses the existing row, but the constraint means a bug in that path cannot silently create a duplicate. Requirement: REQ-F-15 (AC-3).
 
-4. **A rejected Target leaves the stored goal untouched.** `GoalTargetValidator` runs before the row is fetched or mutated, so a `PUT` with an out-of-range target returns `400` and the previous target survives. `GoalCrudTest.rejectsAnOutOfRangeTargetAndLeavesTheGoalUnchanged` pins this ordering. Requirement: REQ-F-15 (AC-1).
+4. **A rejected Target leaves the stored goal untouched.** `GoalTargetValidator` runs before the row is fetched or mutated, so a `PUT` with an out-of-range target returns `400` and the previous target survives. `GoalCrudTest.givenExistingGoal_whenSettingOutOfRangeTarget_thenBadRequestAndGoalUnchanged` pins this ordering. Requirement: REQ-F-15 (AC-1).
 
 5. **The Target validator is separate from the Training Distance validator.** Both check range first and then truncate toward zero beyond two decimal places, but the bounds differ: `[0.01, 1000]` km versus `[0.01, 100]` km. Sharing one class would have meant a parameterised bound with no second caller; the two small classes keep each requirement's rule readable. Requirement: REQ-F-15 (AC-1, AC-2).
 
