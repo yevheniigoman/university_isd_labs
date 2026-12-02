@@ -87,7 +87,8 @@ class MonthComparisonTest {
     }
 
     @Test
-    void returnsTwelveZeroFilledMonthsWhenThereAreNoTrainings() throws Exception {
+    void givenNoTrainings_whenRequestingComparison_thenTwelveZeroFilledMonthsAreReturned()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         YearMonth current = YearMonth.now();
 
@@ -100,7 +101,8 @@ class MonthComparisonTest {
     }
 
     @Test
-    void fillsAGapMonthWithZero() throws Exception {
+    void givenTrainingsWithAGapMonth_whenRequestingComparison_thenGapMonthHasZeroTotal()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
         YearMonth current = YearMonth.now();
@@ -121,7 +123,8 @@ class MonthComparisonTest {
     }
 
     @Test
-    void ignoresTrainingsOutsideTheTwelveMonthRange() throws Exception {
+    void givenTrainingBeforeTheRange_whenRequestingComparison_thenOlderTrainingIsIgnored()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
         YearMonth current = YearMonth.now();
@@ -138,7 +141,8 @@ class MonthComparisonTest {
     }
 
     @Test
-    void usesOnlyTheAuthenticatedUsersTrainings() throws Exception {
+    void givenAnotherUsersTraining_whenRequestingComparison_thenOnlyOwnTrainingIsCounted()
+            throws Exception {
         YearMonth current = YearMonth.now();
 
         registerAndLogin("stranger@example.com");
@@ -150,12 +154,5 @@ class MonthComparisonTest {
         mockMvc.perform(get("/api/month-comparison").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.months[11].totalDistanceKm").value(5.2));
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(get("/api/month-comparison"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
     }
 }

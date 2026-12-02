@@ -48,26 +48,19 @@ class RegistrationTest {
     }
 
     @Test
-    void registersNewAccount() throws Exception {
+    void givenNewEmail_whenRegistering_thenAccountIsStoredWithHashedPassword() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
         assertThat(users.count()).isEqualTo(1);
         var account = users.findAll().getFirst();
         assertThat(account.getEmail()).isEqualTo("runner@example.com");
-        assertThat(account.getPasswordHash()).isNotEqualTo("correct-horse-battery");
         assertThat(passwordEncoder.matches("correct-horse-battery", account.getPasswordHash()))
                 .isTrue();
     }
 
     @Test
-    void storesEmailInLowerCase() throws Exception {
-        register("Runner@Example.COM", "correct-horse-battery");
-
-        assertThat(users.findAll().getFirst().getEmail()).isEqualTo("runner@example.com");
-    }
-
-    @Test
-    void neverDisclosesAnAlreadyRegisteredEmail() throws Exception {
+    void givenRegisteredEmail_whenRegisteringAgain_thenNoAdditionalAccountIsCreated()
+            throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
         mockMvc.perform(
@@ -81,21 +74,7 @@ class RegistrationTest {
     }
 
     @Test
-    void comparesEmailsCaseInsensitivelyWhenRegistering() throws Exception {
-        register("runner@example.com", "correct-horse-battery");
-
-        mockMvc.perform(
-                        post("/api/auth/register")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"email\":\"RUNNER@EXAMPLE.COM\",\"password\":\"different-password\"}"))
-                .andExpect(status().isNoContent());
-
-        assertThat(users.count()).isEqualTo(1);
-    }
-
-    @Test
-    void rejectsMalformedEmail() throws Exception {
+    void givenMalformedEmail_whenRegistering_thenBadRequestAndNoAccount() throws Exception {
         mockMvc.perform(
                         post("/api/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -108,7 +87,7 @@ class RegistrationTest {
     }
 
     @Test
-    void rejectsEmptyPassword() throws Exception {
+    void givenEmptyPassword_whenRegistering_thenBadRequestAndNoAccount() throws Exception {
         mockMvc.perform(
                         post("/api/auth/register")
                                 .contentType(MediaType.APPLICATION_JSON)

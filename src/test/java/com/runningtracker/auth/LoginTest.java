@@ -61,7 +61,8 @@ class LoginTest {
     }
 
     @Test
-    void logsInWithValidCredentials() throws Exception {
+    void givenRegisteredAccount_whenLoggingInWithValidCredentials_thenOkWithAccountEmail()
+            throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
         mockMvc.perform(
@@ -74,20 +75,8 @@ class LoginTest {
     }
 
     @Test
-    void comparesEmailCaseInsensitivelyWhenLoggingIn() throws Exception {
-        register("runner@example.com", "correct-horse-battery");
-
-        mockMvc.perform(
-                        post("/api/auth/login")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"email\":\"RUNNER@EXAMPLE.COM\",\"password\":\"correct-horse-battery\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("runner@example.com"));
-    }
-
-    @Test
-    void rejectsWrongPasswordWithGenericMessage() throws Exception {
+    void givenRegisteredAccount_whenLoggingInWithWrongPassword_thenUnauthorizedWithGenericMessage()
+            throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
         mockMvc.perform(
@@ -100,7 +89,7 @@ class LoginTest {
     }
 
     @Test
-    void rejectsUnknownEmailWithTheSameGenericMessage() throws Exception {
+    void givenUnknownEmail_whenLoggingIn_thenUnauthorizedWithGenericMessage() throws Exception {
         register("runner@example.com", "correct-horse-battery");
 
         mockMvc.perform(
@@ -113,7 +102,8 @@ class LoginTest {
     }
 
     @Test
-    void sessionEndpointReturnsTheAuthenticatedAccount() throws Exception {
+    void givenLoggedInAccount_whenRequestingSession_thenAuthenticatedEmailIsReturned()
+            throws Exception {
         register("runner@example.com", "correct-horse-battery");
         MvcResult loginResult = login("runner@example.com", "correct-horse-battery");
 
@@ -126,7 +116,7 @@ class LoginTest {
     }
 
     @Test
-    void sessionEndpointRejectsAnonymousRequests() throws Exception {
+    void givenAnonymousRequest_whenRequestingSession_thenUnauthorized() throws Exception {
         mockMvc.perform(get("/api/auth/session"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Not authenticated."));

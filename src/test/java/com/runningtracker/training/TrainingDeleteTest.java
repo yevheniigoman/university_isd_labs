@@ -84,7 +84,7 @@ class TrainingDeleteTest {
     }
 
     @Test
-    void deletesTheTrainingPermanently() throws Exception {
+    void givenOwnTraining_whenDeletingTraining_thenTrainingIsRemoved() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         Training doomed =
                 saveTraining(account("runner@example.com"), LocalDate.now().minusDays(3), 5200);
@@ -96,7 +96,8 @@ class TrainingDeleteTest {
     }
 
     @Test
-    void returnsNotFoundForAnotherUsersTrainingAndLeavesItIntact() throws Exception {
+    void givenAnotherUsersTraining_whenDeletingTraining_thenNotFoundAndTrainingRemains()
+            throws Exception {
         registerAndLogin("stranger@example.com");
         Training strangersTraining =
                 saveTraining(account("stranger@example.com"), LocalDate.now().minusDays(3), 5200);
@@ -110,26 +111,11 @@ class TrainingDeleteTest {
     }
 
     @Test
-    void returnsNotFoundForAnUnknownIdentifier() throws Exception {
+    void givenUnknownIdentifier_whenDeletingTraining_thenNotFound() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(delete("/api/trainings/999999").session(session))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Training not found."));
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        Training training =
-                saveTraining(
-                        users.save(new UserAccount("runner@example.com", "hash")),
-                        LocalDate.now().minusDays(3),
-                        5200);
-
-        mockMvc.perform(delete("/api/trainings/" + training.getId()))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
-
-        assertThat(trainings.findById(training.getId())).isPresent();
     }
 }

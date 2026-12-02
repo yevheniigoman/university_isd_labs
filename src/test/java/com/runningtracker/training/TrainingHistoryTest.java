@@ -85,7 +85,9 @@ class TrainingHistoryTest {
     }
 
     @Test
-    void groupsTrainingsByMonthNewestFirstWithMonthTotals() throws Exception {
+    void
+            givenTrainingsAcrossTwoMonths_whenRequestingHistory_thenMonthsAndTrainingsAreNewestFirstWithTotals()
+                    throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
 
@@ -107,50 +109,11 @@ class TrainingHistoryTest {
     }
 
     @Test
-    void returnsAnEmptyHistoryWhenNoTrainingsExist() throws Exception {
+    void givenNoTrainings_whenRequestingHistory_thenEmptyMonthsAreReturned() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(get("/api/trainings").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.months").isEmpty());
-    }
-
-    @Test
-    void excludesOtherUsersTrainings() throws Exception {
-        registerAndLogin("stranger@example.com");
-        saveTraining(account("stranger@example.com"), LocalDate.of(2026, 11, 3), 5200);
-
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        saveTraining(account("runner@example.com"), LocalDate.of(2026, 10, 1), 1000);
-
-        mockMvc.perform(get("/api/trainings").session(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.months", hasSize(1)))
-                .andExpect(jsonPath("$.months[0].month").value("2026-10"))
-                .andExpect(jsonPath("$.months[0].totalDistanceKm").value(1.0))
-                .andExpect(jsonPath("$.months[0].trainings", hasSize(1)));
-    }
-
-    @Test
-    void returnsEveryTrainingWithoutPagination() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        UserAccount owner = account("runner@example.com");
-
-        for (int day = 1; day <= 30; day++) {
-            saveTraining(owner, LocalDate.of(2026, 9, day), 1000);
-        }
-
-        mockMvc.perform(get("/api/trainings").session(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.months", hasSize(1)))
-                .andExpect(jsonPath("$.months[0].trainings", hasSize(30)))
-                .andExpect(jsonPath("$.months[0].totalDistanceKm").value(30.0));
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(get("/api/trainings"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
     }
 }

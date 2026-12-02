@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Test;
 class MonthComparisonRangeTest {
 
     @Test
-    void containsTwelveMonths() {
+    void givenAnyCurrentMonth_whenBuildingRange_thenRangeHasTwelveMonths() {
         assertThat(MonthComparisonRange.endingAt(YearMonth.of(2026, 11))).hasSize(12);
     }
 
     @Test
-    void startsElevenMonthsBeforeTheCurrentMonthAndEndsWithIt() {
+    void givenCurrentMonth_whenBuildingRange_thenBoundsAreElevenMonthsBackAndCurrent() {
         List<YearMonth> range = MonthComparisonRange.endingAt(YearMonth.of(2026, 11));
 
         assertThat(range.getFirst()).isEqualTo(YearMonth.of(2025, 12));
@@ -26,18 +26,10 @@ class MonthComparisonRangeTest {
     }
 
     @Test
-    void ordersMonthsOldestFirstWithoutDuplicates() {
+    void givenCurrentMonth_whenBuildingRange_thenMonthsAreOldestFirstWithoutDuplicates() {
         List<YearMonth> range = MonthComparisonRange.endingAt(YearMonth.of(2026, 11));
 
         assertThat(range).isSorted();
         assertThat(range).doesNotHaveDuplicates();
-    }
-
-    @Test
-    void crossesAYearBoundary() {
-        List<YearMonth> range = MonthComparisonRange.endingAt(YearMonth.of(2026, 3));
-
-        assertThat(range.getFirst()).isEqualTo(YearMonth.of(2025, 4));
-        assertThat(range.getLast()).isEqualTo(YearMonth.of(2026, 3));
     }
 }

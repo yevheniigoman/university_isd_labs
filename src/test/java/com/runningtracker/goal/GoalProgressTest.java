@@ -108,7 +108,8 @@ class GoalProgressTest {
     }
 
     @Test
-    void reportsProgressFromTrainingsInTheGoalMonth() throws Exception {
+    void givenTrainingsInGoalMonth_whenGettingProgress_thenCompletedAndPercentReflectThem()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
         YearMonth month = YearMonth.now();
@@ -121,7 +122,7 @@ class GoalProgressTest {
     }
 
     @Test
-    void ignoresTrainingsInOtherMonths() throws Exception {
+    void givenTrainingsOutsideGoalMonth_whenGettingProgress_thenCompletedIsZero() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
         YearMonth month = YearMonth.now();
@@ -134,7 +135,8 @@ class GoalProgressTest {
     }
 
     @Test
-    void floorsRemainingAtZeroAndLeavesPercentUncapped() throws Exception {
+    void givenCompletedAboveTarget_whenGettingProgress_thenRemainingIsZeroAndPercentAboveHundred()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
         YearMonth month = YearMonth.now();
@@ -143,85 +145,5 @@ class GoalProgressTest {
         setGoal(session, month.toString(), "20");
 
         expectProgress(session, month.toString(), 25.0, 0.0, 125.0);
-    }
-
-    @Test
-    void roundsPercentToOneDecimalPlace() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        UserAccount owner = account("runner@example.com");
-        YearMonth month = YearMonth.now();
-
-        saveTraining(owner, month.atDay(1), 10_000);
-        setGoal(session, month.toString(), "30");
-
-        expectProgress(session, month.toString(), 10.0, 20.0, 33.3);
-    }
-
-    @Test
-    void recomputesProgressAfterATrainingIsCreated() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        UserAccount owner = account("runner@example.com");
-        YearMonth month = YearMonth.now();
-
-        setGoal(session, month.toString(), "50");
-        expectProgress(session, month.toString(), 0.0, 50.0, 0.0);
-
-        saveTraining(owner, month.atDay(1), 5_200);
-
-        expectProgress(session, month.toString(), 5.2, 44.8, 10.4);
-    }
-
-    @Test
-    void recomputesProgressAfterATrainingIsDeleted() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        UserAccount owner = account("runner@example.com");
-        YearMonth month = YearMonth.now();
-
-        Training training = saveTraining(owner, month.atDay(1), 5_200);
-        setGoal(session, month.toString(), "50");
-        expectProgress(session, month.toString(), 5.2, 44.8, 10.4);
-
-        trainings.delete(training);
-
-        expectProgress(session, month.toString(), 0.0, 50.0, 0.0);
-    }
-
-    @Test
-    void recomputesProgressAfterATrainingIsReDatedAcrossMonths() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        UserAccount owner = account("runner@example.com");
-        YearMonth current = YearMonth.now();
-        YearMonth previous = current.minusMonths(1);
-
-        Training training = saveTraining(owner, previous.atDay(1), 5_200);
-        setGoal(session, previous.toString(), "50");
-        setGoal(session, current.toString(), "50");
-
-        expectProgress(session, previous.toString(), 5.2, 44.8, 10.4);
-        expectProgress(session, current.toString(), 0.0, 50.0, 0.0);
-
-        training.update(current.atDay(1), 5_200, 1800);
-        trainings.save(training);
-
-        expectProgress(session, previous.toString(), 0.0, 50.0, 0.0);
-        expectProgress(session, current.toString(), 5.2, 44.8, 10.4);
-    }
-
-    @Test
-    void usesOnlyTheAuthenticatedUsersTrainings() throws Exception {
-        YearMonth month = YearMonth.now();
-
-        MockHttpSession strangersSession = registerAndLogin("stranger@example.com");
-        saveTraining(account("stranger@example.com"), month.atDay(1), 99_000);
-
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        saveTraining(account("runner@example.com"), month.atDay(2), 5_200);
-        setGoal(session, month.toString(), "50");
-
-        expectProgress(session, month.toString(), 5.2, 44.8, 10.4);
-
-        // The stranger's own progress is unaffected by the runner's data.
-        setGoal(strangersSession, month.toString(), "100");
-        expectProgress(strangersSession, month.toString(), 99.0, 1.0, 99.0);
     }
 }

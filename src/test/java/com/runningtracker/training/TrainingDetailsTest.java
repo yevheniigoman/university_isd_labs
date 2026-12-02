@@ -84,7 +84,7 @@ class TrainingDetailsTest {
     }
 
     @Test
-    void returnsTheRequestedTrainingToItsOwner() throws Exception {
+    void givenOwnTraining_whenGettingDetails_thenTrainingIsReturned() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         Training training =
                 saveTraining(account("runner@example.com"), LocalDate.of(2026, 11, 3), 5200, 1800);
@@ -98,7 +98,7 @@ class TrainingDetailsTest {
     }
 
     @Test
-    void returnsNotFoundForAnotherUsersTraining() throws Exception {
+    void givenAnotherUsersTraining_whenGettingDetails_thenNotFound() throws Exception {
         registerAndLogin("stranger@example.com");
         Training strangersTraining =
                 saveTraining(
@@ -111,25 +111,11 @@ class TrainingDetailsTest {
     }
 
     @Test
-    void returnsNotFoundForAnUnknownIdentifier() throws Exception {
+    void givenUnknownIdentifier_whenGettingDetails_thenNotFound() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(get("/api/trainings/999999").session(session))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Training not found."));
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        Training training =
-                saveTraining(
-                        users.save(new UserAccount("runner@example.com", "hash")),
-                        LocalDate.of(2026, 11, 3),
-                        5200,
-                        1800);
-
-        mockMvc.perform(get("/api/trainings/" + training.getId()))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
     }
 }

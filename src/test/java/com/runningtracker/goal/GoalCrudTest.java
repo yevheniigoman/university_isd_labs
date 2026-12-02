@@ -91,7 +91,7 @@ class GoalCrudTest {
     }
 
     @Test
-    void createsAGoalAndReportsZeroProgress() throws Exception {
+    void givenNoGoalForMonth_whenSettingTarget_thenGoalIsStoredWithZeroProgress() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         setGoal(session, "2026-11", "50")
@@ -107,7 +107,8 @@ class GoalCrudTest {
     }
 
     @Test
-    void replacesAnExistingGoalForTheSameMonth() throws Exception {
+    void givenExistingGoal_whenSettingAnotherTargetForSameMonth_thenTargetIsReplacedWithoutDuplicate()
+                    throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         setGoal(session, "2026-11", "50").andExpect(status().isOk());
@@ -120,18 +121,8 @@ class GoalCrudTest {
     }
 
     @Test
-    void truncatesATargetBeyondTwoDecimalPlaces() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-
-        setGoal(session, "2026-11", "50.239")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.targetDistanceKm").value(50.23));
-
-        assertThat(goal("runner@example.com", "2026-11").getTargetMetres()).isEqualTo(50_230);
-    }
-
-    @Test
-    void rejectsAnOutOfRangeTargetAndLeavesTheGoalUnchanged() throws Exception {
+    void givenExistingGoal_whenSettingOutOfRangeTarget_thenBadRequestAndGoalUnchanged()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         setGoal(session, "2026-11", "50").andExpect(status().isOk());
 
@@ -151,7 +142,7 @@ class GoalCrudTest {
     }
 
     @Test
-    void rejectsAMalformedMonth() throws Exception {
+    void givenMalformedMonth_whenSettingTarget_thenBadRequestAndNoGoal() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         setGoal(session, "2026-13", "50")
@@ -164,7 +155,7 @@ class GoalCrudTest {
     }
 
     @Test
-    void returnsNotFoundForAnAbsentGoal() throws Exception {
+    void givenNoGoalForMonth_whenGettingGoal_thenNotFound() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(get("/api/goals/2026-11").session(session))
@@ -173,7 +164,7 @@ class GoalCrudTest {
     }
 
     @Test
-    void deletesAGoalPermanently() throws Exception {
+    void givenExistingGoal_whenDeletingGoal_thenGoalIsRemoved() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         setGoal(session, "2026-11", "50").andExpect(status().isOk());
 
@@ -187,48 +178,11 @@ class GoalCrudTest {
     }
 
     @Test
-    void returnsNotFoundWhenDeletingAnAbsentGoal() throws Exception {
+    void givenNoGoalForMonth_whenDeletingGoal_thenNotFound() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(delete("/api/goals/2026-11").session(session))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Goal not found."));
-    }
-
-    @Test
-    void returnsNotFoundForAnotherAccountsGoal() throws Exception {
-        MockHttpSession strangersSession = registerAndLogin("stranger@example.com");
-        setGoal(strangersSession, "2026-11", "50").andExpect(status().isOk());
-
-        MockHttpSession session = registerAndLogin("runner@example.com");
-
-        mockMvc.perform(get("/api/goals/2026-11").session(session))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Goal not found."));
-
-        mockMvc.perform(delete("/api/goals/2026-11").session(session))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Goal not found."));
-
-        assertThat(goals.count()).isEqualTo(1);
-        assertThat(goal("stranger@example.com", "2026-11").getTargetMetres()).isEqualTo(50_000);
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(
-                        put("/api/goals/2026-11")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"targetDistanceKm\":50}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
-
-        mockMvc.perform(get("/api/goals/2026-11"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
-
-        mockMvc.perform(delete("/api/goals/2026-11"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
     }
 }

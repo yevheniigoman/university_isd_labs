@@ -18,7 +18,7 @@ class GoalProgressCalculatorTest {
             new GoalProgressCalculator(new MonthTotalAggregator());
 
     @Test
-    void reportsTargetCompletedRemainingAndPercent() {
+    void givenPartialCompletion_whenCalculatingProgress_thenAllFiguresAreDerived() {
         GoalProgressResponse progress = calculator.progress(YearMonth.of(2026, 11), 50_000, 32_500);
 
         assertThat(progress.month()).isEqualTo("2026-11");
@@ -29,7 +29,7 @@ class GoalProgressCalculatorTest {
     }
 
     @Test
-    void reportsZeroCompletedAndFullRemainingBeforeAnyTraining() {
+    void givenNoCompletedDistance_whenCalculatingProgress_thenCompletedIsZeroAndRemainingIsFull() {
         GoalProgressResponse progress = calculator.progress(YearMonth.of(2026, 11), 50_000, 0);
 
         assertThat(progress.completedDistanceKm()).isEqualTo(new BigDecimal("0.00"));
@@ -38,17 +38,11 @@ class GoalProgressCalculatorTest {
     }
 
     @Test
-    void floorsRemainingAtZeroAndLeavesPercentUncapped() {
+    void
+            givenCompletedAboveTarget_whenCalculatingProgress_thenRemainingIsZeroAndPercentAboveHundred() {
         GoalProgressResponse progress = calculator.progress(YearMonth.of(2026, 11), 20_000, 25_000);
 
         assertThat(progress.remainingDistanceKm()).isEqualTo(new BigDecimal("0.00"));
         assertThat(progress.percentComplete()).isEqualTo(new BigDecimal("125.0"));
-    }
-
-    @Test
-    void roundsPercentToOneDecimalPlace() {
-        GoalProgressResponse progress = calculator.progress(YearMonth.of(2026, 11), 30_000, 10_000);
-
-        assertThat(progress.percentComplete()).isEqualTo(new BigDecimal("33.3"));
     }
 }

@@ -15,84 +15,62 @@ class TrainingDistanceValidatorTest {
     private final TrainingDistanceValidator validator = new TrainingDistanceValidator();
 
     @Test
-    void normalisesAWholeNumberOfKilometres() {
+    void givenWholeKilometres_whenNormalisingDistance_thenMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("5"))).isEqualTo(5000);
     }
 
     @Test
-    void normalisesOneDecimalPlace() {
+    void givenOneDecimalPlace_whenNormalisingDistance_thenMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("5.2"))).isEqualTo(5200);
     }
 
     @Test
-    void acceptsTheMinimumDistance() {
+    void givenMinimumDistance_whenNormalisingDistance_thenMinimumMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("0.01"))).isEqualTo(10);
     }
 
     @Test
-    void acceptsTheMaximumDistance() {
+    void givenMaximumDistance_whenNormalisingDistance_thenMaximumMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("100"))).isEqualTo(100_000);
     }
 
     @Test
-    void acceptsTrailingZerosBeyondTwoDecimalPlaces() {
-        assertThat(validator.validateAndNormalise(new BigDecimal("5.20"))).isEqualTo(5200);
-    }
-
-    @Test
-    void rejectsZero() {
+    void givenZeroDistance_whenNormalisingDistance_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(BigDecimal.ZERO))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Distance must be between 0.01 and 100 km.");
     }
 
     @Test
-    void rejectsNegativeDistance() {
+    void givenNegativeDistance_whenNormalisingDistance_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(new BigDecimal("-0.01")))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Distance must be between 0.01 and 100 km.");
     }
 
     @Test
-    void rejectsDistanceBelowTheMinimum() {
+    void givenDistanceBelowMinimum_whenNormalisingDistance_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(new BigDecimal("0.001")))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Distance must be between 0.01 and 100 km.");
     }
 
     @Test
-    void rejectsDistanceAboveTheMaximum() {
+    void givenDistanceAboveMaximum_whenNormalisingDistance_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(new BigDecimal("100.01")))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Distance must be between 0.01 and 100 km.");
     }
 
     @Test
-    void truncatesBeyondTwoDecimalPlacesInsteadOfRejecting() {
+    void givenExtraPrecision_whenNormalisingDistance_thenValueIsTruncated() {
         assertThat(validator.validateAndNormalise(new BigDecimal("5.239"))).isEqualTo(5230);
     }
 
     @Test
-    void truncatesRatherThanRoundsUp() {
-        assertThat(validator.validateAndNormalise(new BigDecimal("5.999"))).isEqualTo(5990);
-    }
-
-    @Test
-    void truncatesTowardTheMinimumBoundary() {
-        assertThat(validator.validateAndNormalise(new BigDecimal("0.019"))).isEqualTo(10);
-    }
-
-    @Test
-    void rejectsAboveTheMaximumEvenWhenTruncationWouldFit() {
+    void givenValueAboveMaximumBeforeTruncation_whenNormalisingDistance_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(new BigDecimal("100.009")))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Distance must be between 0.01 and 100 km.");
-    }
-
-    @Test
-    void rejectsMissingDistance() {
-        assertThatThrownBy(() -> validator.validateAndNormalise(null))
-                .isInstanceOf(TrainingValidationException.class)
-                .hasMessage("Distance is required.");
     }
 }

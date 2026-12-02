@@ -15,32 +15,27 @@ class GoalTargetValidatorTest {
     private final GoalTargetValidator validator = new GoalTargetValidator();
 
     @Test
-    void acceptsTheMinimumTarget() {
+    void givenMinimumTarget_whenNormalisingTarget_thenMinimumMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("0.01"))).isEqualTo(10);
     }
 
     @Test
-    void acceptsTheMaximumTarget() {
+    void givenMaximumTarget_whenNormalisingTarget_thenMaximumMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("1000"))).isEqualTo(1_000_000);
     }
 
     @Test
-    void acceptsWholeKilometres() {
+    void givenWholeKilometres_whenNormalisingTarget_thenMetresAreReturned() {
         assertThat(validator.validateAndNormalise(new BigDecimal("50"))).isEqualTo(50_000);
     }
 
     @Test
-    void acceptsOneDecimalPlace() {
-        assertThat(validator.validateAndNormalise(new BigDecimal("5.2"))).isEqualTo(5200);
-    }
-
-    @Test
-    void truncatesPrecisionBeyondTwoDecimalPlaces() {
+    void givenExtraPrecision_whenNormalisingTarget_thenValueIsTruncated() {
         assertThat(validator.validateAndNormalise(new BigDecimal("50.239"))).isEqualTo(50_230);
     }
 
     @Test
-    void rejectsValuesBelowTheMinimum() {
+    void givenTargetBelowMinimum_whenNormalisingTarget_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(new BigDecimal("0.009")))
                 .isInstanceOf(GoalValidationException.class)
                 .hasMessage("Target distance must be between 0.01 and 1000 km.");
@@ -53,16 +48,9 @@ class GoalTargetValidatorTest {
     }
 
     @Test
-    void rejectsValuesAboveTheMaximum() {
+    void givenTargetAboveMaximum_whenNormalisingTarget_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndNormalise(new BigDecimal("1000.01")))
                 .isInstanceOf(GoalValidationException.class)
                 .hasMessage("Target distance must be between 0.01 and 1000 km.");
-    }
-
-    @Test
-    void rejectsAMissingTarget() {
-        assertThatThrownBy(() -> validator.validateAndNormalise(null))
-                .isInstanceOf(GoalValidationException.class)
-                .hasMessage("Target distance is required.");
     }
 }

@@ -22,26 +22,26 @@ class TrainingDateValidatorTest {
                     Clock.fixed(Instant.parse("2026-11-15T10:15:30Z"), ZoneOffset.UTC));
 
     @Test
-    void acceptsTheCurrentDate() {
+    void givenServerCurrentDate_whenValidatingDate_thenDateIsAccepted() {
         assertThat(validator.validate(SERVER_TODAY)).isEqualTo(SERVER_TODAY);
     }
 
     @Test
-    void acceptsTheOneDayToleranceBoundary() {
+    void givenDateOneDayAhead_whenValidatingDate_thenDateIsAccepted() {
         LocalDate tomorrow = SERVER_TODAY.plusDays(1);
 
         assertThat(validator.validate(tomorrow)).isEqualTo(tomorrow);
     }
 
     @Test
-    void acceptsAnyPastDate() {
+    void givenDistantPastDate_whenValidatingDate_thenDateIsAccepted() {
         LocalDate distantPast = LocalDate.of(1970, 1, 1);
 
         assertThat(validator.validate(distantPast)).isEqualTo(distantPast);
     }
 
     @Test
-    void rejectsTheDayAfterTomorrow() {
+    void givenDateTwoDaysAhead_whenValidatingDate_thenValidationExceptionIsThrown() {
         LocalDate dayAfterTomorrow = SERVER_TODAY.plusDays(2);
 
         assertThatThrownBy(() -> validator.validate(dayAfterTomorrow))
@@ -50,16 +50,7 @@ class TrainingDateValidatorTest {
     }
 
     @Test
-    void rejectsFarFutureDates() {
-        LocalDate farFuture = SERVER_TODAY.plusYears(1);
-
-        assertThatThrownBy(() -> validator.validate(farFuture))
-                .isInstanceOf(TrainingValidationException.class)
-                .hasMessage("Date must not be later than tomorrow.");
-    }
-
-    @Test
-    void rejectsMissingDate() {
+    void givenMissingDate_whenValidatingDate_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validate(null))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Date is required.");

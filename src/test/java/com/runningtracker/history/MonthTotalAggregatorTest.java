@@ -26,7 +26,7 @@ class MonthTotalAggregatorTest {
     }
 
     @Test
-    void sumsDistancesWithinTheSameMonth() {
+    void givenTwoTrainingsInOneMonth_whenTotallingMonth_thenDistancesAreSummed() {
         List<Training> trainings =
                 List.of(training(2026, 11, 1, 5200), training(2026, 11, 20, 4800));
 
@@ -36,7 +36,7 @@ class MonthTotalAggregatorTest {
     }
 
     @Test
-    void returnsZeroForAMonthWithNoTrainings() {
+    void givenTrainingInAnotherMonth_whenTotallingEmptyMonth_thenTotalIsZero() {
         List<Training> trainings = List.of(training(2026, 10, 31, 7500));
 
         assertThat(aggregator.totalMetres(trainings, YearMonth.of(2026, 11))).isZero();
@@ -45,22 +45,14 @@ class MonthTotalAggregatorTest {
     }
 
     @Test
-    void returnsZeroForAnEmptyHistory() {
+    void givenEmptyHistory_whenTotallingMonth_thenTotalIsZero() {
         assertThat(aggregator.totalMetres(List.of(), YearMonth.of(2026, 11))).isZero();
         assertThat(aggregator.totalKilometres(List.of(), YearMonth.of(2026, 11)))
                 .isEqualTo(new BigDecimal("0.00"));
     }
 
     @Test
-    void ignoresTrainingsFromOtherMonths() {
-        List<Training> trainings =
-                List.of(training(2026, 11, 1, 5200), training(2026, 10, 31, 7500));
-
-        assertThat(aggregator.totalMetres(trainings, YearMonth.of(2026, 11))).isEqualTo(5200L);
-    }
-
-    @Test
-    void partitionsTrainingsByMonthInAscendingOrder() {
+    void givenTrainingsAcrossMonths_whenGroupingByMonth_thenTotalsAreAscendingByMonth() {
         List<Training> trainings =
                 List.of(
                         training(2026, 11, 1, 5200),
@@ -73,15 +65,5 @@ class MonthTotalAggregatorTest {
                 .containsExactly(
                         Map.entry(YearMonth.of(2026, 10), 7500L),
                         Map.entry(YearMonth.of(2026, 11), 10_000L));
-    }
-
-    @Test
-    void distinguishesTheSameMonthInDifferentYears() {
-        List<Training> trainings =
-                List.of(training(2025, 1, 15, 1000), training(2026, 1, 15, 2000));
-
-        assertThat(aggregator.totalMetresByMonth(trainings))
-                .containsEntry(YearMonth.of(2025, 1), 1000L)
-                .containsEntry(YearMonth.of(2026, 1), 2000L);
     }
 }

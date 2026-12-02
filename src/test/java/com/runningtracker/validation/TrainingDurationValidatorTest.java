@@ -15,53 +15,53 @@ class TrainingDurationValidatorTest {
     private final TrainingDurationValidator validator = new TrainingDurationValidator();
 
     @Test
-    void acceptsOneSecond() {
+    void givenOneSecond_whenTruncatingDuration_thenOneSecondIsReturned() {
         assertThat(validator.validateAndTruncate(BigDecimal.ONE)).isEqualTo(1);
     }
 
     @Test
-    void acceptsAWholeNumberOfSeconds() {
+    void givenWholeSeconds_whenTruncatingDuration_thenSecondsAreUnchanged() {
         assertThat(validator.validateAndTruncate(new BigDecimal("3600"))).isEqualTo(3600);
     }
 
     @Test
-    void truncatesSubSecondComponents() {
+    void givenSubSecondComponent_whenTruncatingDuration_thenFractionIsDropped() {
         assertThat(validator.validateAndTruncate(new BigDecimal("1.9"))).isEqualTo(1);
     }
 
     @Test
-    void truncatesRatherThanRoundsUp() {
+    void givenFractionNearNextSecond_whenTruncatingDuration_thenValueIsNotRoundedUp() {
         assertThat(validator.validateAndTruncate(new BigDecimal("2.999"))).isEqualTo(2);
     }
 
     @Test
-    void acceptsLargeDurations() {
+    void givenLargeDuration_whenTruncatingDuration_thenSecondsAreReturned() {
         assertThat(validator.validateAndTruncate(new BigDecimal("360000"))).isEqualTo(360_000);
     }
 
     @Test
-    void rejectsZero() {
+    void givenZeroDuration_whenTruncatingDuration_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndTruncate(BigDecimal.ZERO))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Duration must be greater than zero.");
     }
 
     @Test
-    void rejectsNegativeDuration() {
+    void givenNegativeDuration_whenTruncatingDuration_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndTruncate(new BigDecimal("-1")))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Duration must be greater than zero.");
     }
 
     @Test
-    void rejectsAValueThatTruncatesToZero() {
+    void givenFractionalSecondBelowOne_whenTruncatingDuration_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndTruncate(new BigDecimal("0.9")))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Duration must be greater than zero.");
     }
 
     @Test
-    void rejectsMissingDuration() {
+    void givenMissingDuration_whenTruncatingDuration_thenValidationExceptionIsThrown() {
         assertThatThrownBy(() -> validator.validateAndTruncate(null))
                 .isInstanceOf(TrainingValidationException.class)
                 .hasMessage("Duration is required.");

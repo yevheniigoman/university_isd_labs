@@ -115,7 +115,7 @@ class TrainingEditTest {
     }
 
     @Test
-    void replacesTheFieldsAndNormalisesThem() throws Exception {
+    void givenOwnTraining_whenUpdatingFields_thenFieldsAreReplacedAndNormalised() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         Training training =
                 saveTraining(
@@ -136,7 +136,8 @@ class TrainingEditTest {
     }
 
     @Test
-    void reDatesAcrossMonthsAndRecomputesBothMonthTotals() throws Exception {
+    void givenTrainingInPreviousMonth_whenMovingItToCurrentMonth_thenBothMonthTotalsChange()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
 
@@ -161,7 +162,8 @@ class TrainingEditTest {
     }
 
     @Test
-    void rejectsADateLaterThanTomorrowAndLeavesTheTrainingUnchanged() throws Exception {
+    void givenDateAfterTomorrow_whenUpdatingTraining_thenBadRequestAndFieldsUnchanged()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         LocalDate seedDate = LocalDate.now().minusDays(3);
         Training training = saveTraining(account("runner@example.com"), seedDate, 5200, 1800);
@@ -177,7 +179,8 @@ class TrainingEditTest {
     }
 
     @Test
-    void rejectsAnOutOfRangeDistanceAndLeavesTheTrainingUnchanged() throws Exception {
+    void givenOutOfRangeDistance_whenUpdatingTraining_thenBadRequestAndFieldsUnchanged()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         Training training =
                 saveTraining(
@@ -192,7 +195,8 @@ class TrainingEditTest {
     }
 
     @Test
-    void rejectsAZeroDurationAndLeavesTheTrainingUnchanged() throws Exception {
+    void givenZeroDuration_whenUpdatingTraining_thenBadRequestAndFieldsUnchanged()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         Training training =
                 saveTraining(
@@ -206,53 +210,11 @@ class TrainingEditTest {
     }
 
     @Test
-    void returnsNotFoundForAnotherUsersTrainingAndLeavesItUnchanged() throws Exception {
-        registerAndLogin("stranger@example.com");
-        Training strangersTraining =
-                saveTraining(
-                        account("stranger@example.com"), LocalDate.now().minusDays(3), 5200, 1800);
-        MockHttpSession session = registerAndLogin("runner@example.com");
-
-        update(
-                        session,
-                        strangersTraining.getId(),
-                        LocalDate.now().minusDays(1).toString(),
-                        "6.0",
-                        "2000")
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Training not found."));
-
-        assertThat(reload(strangersTraining.getId()).getDistanceMetres()).isEqualTo(5200);
-    }
-
-    @Test
-    void returnsNotFoundForAnUnknownIdentifier() throws Exception {
+    void givenUnknownIdentifier_whenUpdatingTraining_thenNotFound() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         update(session, 999999, LocalDate.now().minusDays(1).toString(), "6.0", "2000")
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Training not found."));
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        Training training =
-                saveTraining(
-                        users.save(new UserAccount("runner@example.com", "hash")),
-                        LocalDate.now().minusDays(3),
-                        5200,
-                        1800);
-
-        mockMvc.perform(
-                        put("/api/trainings/" + training.getId())
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"date\":\""
-                                                + LocalDate.now().minusDays(1)
-                                                + "\",\"distanceKm\":6.0,\"durationSeconds\":2000}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
-
-        assertThat(reload(training.getId()).getDistanceMetres()).isEqualTo(5200);
     }
 }

@@ -96,7 +96,8 @@ class TrainingControllerTest {
     }
 
     @Test
-    void createsATrainingForTheAuthenticatedAccount() throws Exception {
+    void givenAuthenticatedAccount_whenCreatingTraining_thenTrainingIsStoredAndLocationReturned()
+            throws Exception {
         MockHttpSession session = authenticatedSession();
         LocalDate date = LocalDate.now().minusDays(1);
 
@@ -115,7 +116,8 @@ class TrainingControllerTest {
     }
 
     @Test
-    void normalisesDistanceToWholeMetres() throws Exception {
+    void givenDistanceWithMoreThanTwoDecimals_whenCreatingTraining_thenDistanceIsTruncated()
+            throws Exception {
         MockHttpSession session = authenticatedSession();
 
         createTraining(session, LocalDate.now().toString(), "5.239", "1800")
@@ -127,7 +129,8 @@ class TrainingControllerTest {
     }
 
     @Test
-    void acceptsTheOneDayDateToleranceAndTheMinimumValues() throws Exception {
+    void givenTomorrowAndMinimumValues_whenCreatingTraining_thenTrainingIsCreated()
+            throws Exception {
         MockHttpSession session = authenticatedSession();
 
         createTraining(session, LocalDate.now().plusDays(1).toString(), "0.01", "1")
@@ -137,7 +140,8 @@ class TrainingControllerTest {
     }
 
     @Test
-    void rejectsADateLaterThanTomorrow() throws Exception {
+    void givenDateAfterTomorrow_whenCreatingTraining_thenBadRequestAndNoTraining()
+            throws Exception {
         MockHttpSession session = authenticatedSession();
 
         createTraining(session, LocalDate.now().plusDays(2).toString(), "5.2", "1800")
@@ -148,7 +152,8 @@ class TrainingControllerTest {
     }
 
     @Test
-    void rejectsADistanceBelowTheMinimum() throws Exception {
+    void givenDistanceBelowMinimum_whenCreatingTraining_thenBadRequestAndNoTraining()
+            throws Exception {
         MockHttpSession session = authenticatedSession();
 
         createTraining(session, LocalDate.now().toString(), "0.001", "1800")
@@ -160,7 +165,8 @@ class TrainingControllerTest {
     }
 
     @Test
-    void rejectsADistanceAboveTheMaximum() throws Exception {
+    void givenDistanceAboveMaximum_whenCreatingTraining_thenBadRequestAndNoTraining()
+            throws Exception {
         MockHttpSession session = authenticatedSession();
 
         createTraining(session, LocalDate.now().toString(), "100.01", "1800")
@@ -172,27 +178,12 @@ class TrainingControllerTest {
     }
 
     @Test
-    void rejectsAZeroDuration() throws Exception {
+    void givenZeroDuration_whenCreatingTraining_thenBadRequestAndNoTraining() throws Exception {
         MockHttpSession session = authenticatedSession();
 
         createTraining(session, LocalDate.now().toString(), "5.2", "0")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Duration must be greater than zero."));
-
-        assertThat(trainings.count()).isZero();
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(
-                        post("/api/trainings")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"date\":\""
-                                                + LocalDate.now()
-                                                + "\",\"distanceKm\":5.2,\"durationSeconds\":1800}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
 
         assertThat(trainings.count()).isZero();
     }

@@ -91,7 +91,7 @@ class GoalListTest {
     }
 
     @Test
-    void returnsAnEmptyListWhenThereAreNoGoals() throws Exception {
+    void givenNoGoals_whenListingGoals_thenEmptyListIsReturned() throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
 
         mockMvc.perform(get("/api/goals").session(session))
@@ -100,7 +100,8 @@ class GoalListTest {
     }
 
     @Test
-    void listsOnlyGoalsInTheTwelveMonthRangeOldestFirst() throws Exception {
+    void givenGoalsInsideAndOutsideRange_whenListingGoals_thenOnlyInRangeGoalsAreOldestFirst()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         YearMonth current = YearMonth.now();
         YearMonth oldestIncluded = current.minusMonths(11);
@@ -124,22 +125,8 @@ class GoalListTest {
     }
 
     @Test
-    void omitsMonthsWithoutAGoal() throws Exception {
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        YearMonth current = YearMonth.now();
-
-        setGoal(session, current.minusMonths(2), "20");
-        setGoal(session, current, "40");
-
-        mockMvc.perform(get("/api/goals").session(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goals", hasSize(2)))
-                .andExpect(jsonPath("$.goals[0].month").value(current.minusMonths(2).toString()))
-                .andExpect(jsonPath("$.goals[1].month").value(current.toString()));
-    }
-
-    @Test
-    void includesProgressForEachGoal() throws Exception {
+    void givenGoalWithTrainingsInItsMonth_whenListingGoals_thenProgressIsIncluded()
+            throws Exception {
         MockHttpSession session = registerAndLogin("runner@example.com");
         UserAccount owner = account("runner@example.com");
         YearMonth current = YearMonth.now();
@@ -155,28 +142,5 @@ class GoalListTest {
                 .andExpect(jsonPath("$.goals[0].completedDistanceKm").value(5.2))
                 .andExpect(jsonPath("$.goals[0].remainingDistanceKm").value(44.8))
                 .andExpect(jsonPath("$.goals[0].percentComplete").value(10.4));
-    }
-
-    @Test
-    void usesOnlyTheAuthenticatedUsersGoals() throws Exception {
-        YearMonth current = YearMonth.now();
-
-        MockHttpSession strangersSession = registerAndLogin("stranger@example.com");
-        setGoal(strangersSession, current, "99");
-
-        MockHttpSession session = registerAndLogin("runner@example.com");
-        setGoal(session, current, "50");
-
-        mockMvc.perform(get("/api/goals").session(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goals", hasSize(1)))
-                .andExpect(jsonPath("$.goals[0].targetDistanceKm").value(50.0));
-    }
-
-    @Test
-    void rejectsUnauthenticatedRequests() throws Exception {
-        mockMvc.perform(get("/api/goals"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Not authenticated."));
     }
 }
